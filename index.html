@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Progress Performance — Civil Pride Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+  --navy-900:#0a1740; --navy-800:#0e2156; --navy-700:#15347f; --navy-600:#1d44a3;
+  --red:#e11d2a; --red-600:#c41722;
+  --blue:#2f6fed; --teal:#0ea5a3; --green:#16a34a; --amber:#f59e0b; --purple:#7c3aed; --orange:#ea7a16;
+  --bg:#eef1f7; --card:#ffffff; --line:#e7eaf3;
+  --ink:#0f1b3d; --muted:#5b6580; --label:#8a93ab;
+  --pos:#16a34a; --neg:#e11d2a;
+  --r:14px; --shadow:0 1px 2px rgba(16,28,64,.04), 0 8px 22px rgba(16,28,64,.06);
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-feature-settings:'tnum';-webkit-font-smoothing:antialiased}
+
+/* ---------- Topbar ---------- */
+.topbar{display:flex;align-items:center;gap:18px;padding:10px 22px;background:linear-gradient(110deg,var(--navy-800),var(--navy-700) 55%,var(--navy-600));color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 2px 14px rgba(10,23,64,.25)}
+.brand{display:flex;align-items:center;gap:11px;min-width:200px;position:relative;cursor:pointer}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:.3px;line-height:1}
+.brand-tag{font-size:10.5px;color:#c2cdf0;margin-top:3px}
+.title-wrap{flex:1;text-align:center}
+.title{font-size:21px;font-weight:800;letter-spacing:.4px;line-height:1.05}
+.subtitle{font-size:11px;font-weight:600;color:#bcc8ef;letter-spacing:2px;text-transform:uppercase;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.meeting-mode-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.9px;line-height:1}
+.meeting-mode-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+body[data-meeting-mode="management"] .meeting-mode-pill::before{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.20)}
+.mode-dd .pd-item small{display:block;font-size:10.5px;color:var(--label);font-weight:600;margin-top:2px}
+.mode-dd .pd-item{align-items:flex-start}
+.mode-dd .pd-copy{display:flex;flex-direction:column;gap:1px}
+.controls{display:flex;align-items:center;gap:10px}
+.chip{position:relative;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:7px 11px;border-radius:10px;font-size:12px;cursor:pointer;transition:.15s}
+.chip:hover{background:rgba(255,255,255,.2)}
+.chip>i:first-child{opacity:.85} .chip span{display:block;font-size:9.5px;color:#b9c6ee;text-transform:uppercase;letter-spacing:.6px;line-height:1}
+.chip b{font-size:12.5px;font-weight:700} .chip>i:last-child{font-size:10px;opacity:.7}
+.btn-edit{display:flex;align-items:center;gap:7px;background:#fff;color:var(--navy-700);border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-edit:hover{box-shadow:0 5px 16px rgba(0,0,0,.18);transform:translateY(-1px)}
+.upd{padding-left:6px;border-left:1px solid rgba(255,255,255,.2)} .upd span{display:block;font-size:9.5px;color:#b9c6ee;text-transform:uppercase;letter-spacing:.6px}
+.upd b{font-size:12px;font-weight:600}
+.logo{display:flex;align-items:center;justify-content:center} .logo svg{display:block}
+.logo.has-img{background:#fff;border-radius:9px;padding:4px 7px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.logo img{display:block;height:30px;max-width:128px;width:auto;object-fit:contain}
+
+/* Branding panel */
+.brand-panel{position:absolute;top:calc(100% + 10px);left:0;width:300px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 18px 50px rgba(10,23,64,.30);padding:13px;z-index:85;display:none;cursor:default;text-align:left}
+.brand-panel.open{display:block}
+.bp-h{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--label);letter-spacing:.5px;margin-bottom:10px}
+.bp-up{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--line);border-radius:11px;padding:14px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:.15s;min-height:62px}
+.bp-up:hover{border-color:var(--navy-600);background:#f7f9fe}
+.bp-up img{max-height:46px;max-width:100%;object-fit:contain}
+.bp-link{border:0;background:none;color:var(--red);font-size:11.5px;font-weight:700;cursor:pointer;padding:6px 0 0;display:inline-flex;align-items:center;gap:6px}
+.bp-lab{display:block;font-size:11px;font-weight:700;color:var(--label);margin:11px 0 4px}
+.bp-input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink)}
+.bp-accent{display:flex;flex-direction:column;gap:8px}
+.bp-radio{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.bp-radio input[type=color]{width:32px;height:24px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer;margin-left:auto}
+.bp-foot{display:flex;gap:8px;margin-top:13px} .bp-foot .btn{flex:1;justify-content:center}
+
+/* ---------- Dropdown & UI Basics ---------- */
+.dd{position:absolute;top:calc(100% + 9px);right:0;width:300px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 18px 50px rgba(10,23,64,.28);padding:10px;z-index:80;display:none;cursor:default}
+.dd.open{display:block}
+.dd-h{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--label);padding:4px 6px 8px;letter-spacing:.5px}
+.pd-item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink)}
+.pd-item:hover{background:#f3f5fb} .pd-item.active{background:#eaf0ff;color:var(--navy-700)}
+.pd-item .yr{font-size:11px;color:var(--label);font-weight:600} .pd-item.active .chk{color:var(--navy-700)}
+.dd-divider{height:1px;background:var(--line);margin:8px 4px}
+.chk-line{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);margin:8px 2px;cursor:pointer}
+.dd-foot{font-size:10.5px;color:var(--muted);padding:9px 6px 2px;display:flex;align-items:center;gap:6px}
+.bk-row{display:flex;gap:8px;margin:8px 2px 0}
+.bk-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#f6f8fd;color:var(--navy-700);border-radius:9px;padding:8px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.bk-btn:hover{background:#eaf0ff;border-color:#cfe0ff}
+
+/* ---------- Grid System ---------- */
+.main{max-width:1760px;margin:0 auto;padding:16px 22px 34px}
+.kpi-row{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.charts-row{display:grid;grid-template-columns:1.35fr 1.05fr 1.2fr 1.05fr;gap:12px;margin-top:12px;align-items:stretch}
+.summary-row{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr;gap:12px;margin-top:12px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both;height:100%;min-height:0;display:flex;flex-direction:column}
+.card-h{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.card-h span{color:var(--label);font-weight:600;font-size:11px}
+.card-h.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chart{height:248px} .chart.sm{height:150px}
+
+
+/* ---------- Equal height cards ---------- */
+.charts-row>.card,.summary-row>.card{height:100%}
+.summary-row>.card>div[id$="Body"]{flex:1;display:flex;flex-direction:column}
+.summary-row>.card>div[id="cfBody"],.summary-row>.card>div[id="mpBody"],.summary-row>.card>div[id="matBody"],.summary-row>.card>div[id="actBody"]{min-height:0}
+.summary-row .kv{height:100%}
+
+/* ---------- KPI ---------- */
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:13px 14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.kpi-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 34px}
+.kpi-label{font-size:10px;font-weight:700;color:var(--label);text-transform:uppercase;letter-spacing:.4px;line-height:1.2}
+.kpi-val{font-size:clamp(13px,1vw,18px);font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-period-note{margin-top:6px;font-size:10.3px;font-weight:700;color:var(--label);letter-spacing:.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-period-note i{font-size:9.5px;margin-right:4px;color:var(--muted)}
+.kpi-val .cur{font-size:.7em;font-weight:600;color:var(--muted);margin-right:2px}
+.kpi-delta{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:10.5px;color:var(--label);min-height:14px}
+.kpi-delta b{font-weight:700;display:inline-flex;align-items:center;gap:3px} .kpi-delta b i{font-size:9px}
+.kpi-delta b.pos{color:var(--pos)} .kpi-delta b.neg{color:var(--neg)} .kpi-delta .seed{font-style:italic}
+.ic-blue{background:#e7f0ff;color:var(--blue)} .ic-red{background:#fdeaea;color:var(--red)}
+.ic-teal{background:#e0f6f5;color:var(--teal)} .ic-green{background:#e7f6ec;color:var(--green)}
+.ic-purple{background:#f0eafd;color:var(--purple)} .ic-navy{background:#e8edfb;color:var(--navy-700)} .ic-orange{background:#fef3c7;color:var(--orange)}
+
+/* ---------- Donut & Top List ---------- */
+.donut-grid{display:grid;grid-template-columns:1fr 1.22fr;gap:10px;align-items:center} .donut-area{height:238px}
+.donut-hold{position:relative}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 6%}
+.donut-center .dc-lab{font-size:10px;font-weight:600;color:var(--label);line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donut-center .dc-val{font-weight:800;color:var(--ink);line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toplist{height:238px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding-right:4px}
+.tl-inner{margin-top:auto;margin-bottom:auto;display:flex;flex-direction:column;gap:13px;width:100%}
+.tl-name{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.25;word-break:break-word;display:flex;justify-content:space-between}
+.tl-bar{display:flex;align-items:center;gap:9px}
+.tl-track{flex:1;height:14px;background:#eef1f7;border-radius:7px;overflow:hidden;min-width:0}
+.tl-fill{height:100%;border-radius:7px;min-width:5px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.tl-val{font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;flex:0 0 auto;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Trend Table (Editor) ---------- */
+.trend-tbl-wrap{overflow:auto;max-height:360px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px}
+.trend-tbl{width:100%;border-collapse:collapse}
+.trend-tbl thead th{font-size:10px;font-weight:700;color:var(--label);text-transform:uppercase;letter-spacing:.3px;padding:7px 8px;text-align:left;background:#f8fafd;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:1}
+.trend-tbl td{padding:4px 4px;border-bottom:1px dashed var(--line)}
+.trend-num{font-size:10px;font-weight:700;color:var(--label);text-align:center;display:block;padding:8px 4px}
+.trend-tbl input{font-family:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#f8fafd;color:var(--ink);width:100%;outline:none}
+.trend-tbl input:focus{border-color:var(--blue);background:#fff}
+.trend-tbl td:first-child{width:28px;text-align:center} .trend-tbl td:last-child{width:36px;text-align:center}
+
+/* ---------- Key-Value Summaries ---------- */
+.kv{display:flex;flex-direction:column}
+.kv-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.kv-row:last-child{border-bottom:0}
+.kv .k{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+.kv .v{font-size:clamp(12px,.92vw,15px);font-weight:800;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv .v.pos{color:var(--green)} .kv .v.neg{color:var(--neg)} .kv .v.warn{color:var(--orange)}
+.kv-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.kv-row.hl{background:linear-gradient(120deg,var(--navy-700),var(--navy-600));color:#fff;border:0;border-radius:11px;padding:11px 13px;margin-top:8px}
+.kv-row.hl .k{color:#bcc8ef} .kv-row.hl .v{color:#fff}
+.ps-legend{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.ps-row{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;color:var(--ink)}
+.ps-dot{width:9px;height:9px;border-radius:50%} .ps-row .ct{margin-left:auto;color:var(--muted);font-weight:700}
+
+/* ---------- Editor & Drawer ---------- */
+.mask{position:fixed;inset:0;background:rgba(10,23,64,.5);z-index:90;display:none} .mask.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(580px,100%);background:var(--bg);z-index:95;transform:translateX(100%);transition:transform .28s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-h{padding:15px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer-h h3{margin:0;font-size:15px;font-weight:800} .drawer-h .x{border:0;background:#eef1f7;width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;color:var(--muted)}
+.drawer-tools{display:flex;gap:8px;padding:12px 18px 0;flex-wrap:wrap}
+.drawer-body{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:13px}
+.drawer-foot{padding:13px 18px;background:#fff;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.sec h4{margin:0 0 11px;font-size:13px;font-weight:800;color:var(--navy-700);display:flex;align-items:center;gap:8px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px} .field:last-child{margin-bottom:0}
+.field label{font-size:11px;font-weight:700;color:var(--muted)}
+.field input,.field select{font-family:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fafd;color:var(--ink);outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:var(--blue);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.row-edit{display:grid;grid-template-columns:1fr 92px 34px;gap:8px;align-items:center;margin-bottom:7px}
+.row-edit.mat{grid-template-columns:1fr 70px 70px 60px 34px}
+.row-edit.act{grid-template-columns:1fr 100px 34px}
+.row-edit input, .row-edit select{padding:8px 9px; font-size:12px}
+.del-btn{border:0;background:#fdeaea;color:var(--red);border-radius:8px;height:34px;cursor:pointer;font-size:16px;line-height:1}
+.add-btn{border:1px dashed var(--blue);color:var(--blue);background:#f1f6ff;border-radius:10px;padding:9px;width:100%;cursor:pointer;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px}
+.hint{font-size:10.5px;color:var(--label);margin-top:4px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn.primary{background:linear-gradient(100deg,var(--navy-700),var(--navy-600));color:#fff}
+.btn.ghost{background:#eef1f7;color:var(--muted)} .btn.danger{background:#fdeaea;color:var(--red)} .btn.sm{padding:7px 11px;font-size:12px}
+
+/* ---------- Detail Panel (Drawer Geser) ---------- */
+.det-btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--navy-700);background:#eef1f7;border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;transition:.15s}
+.det-btn:hover{background:#eaf0ff;border-color:#cfe0ff}
+.drawer-h .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.det-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.det-stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-width:0}
+.det-stat-k{font-size:10px;font-weight:700;color:var(--label);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det-stat-v{font-size:13px;font-weight:800;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;margin-bottom:10px}
+.det-toolbar .lbl{font-size:10.5px;font-weight:700;color:var(--label);text-transform:uppercase;letter-spacing:.4px}
+.det-sort{font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;transition:.15s}
+.det-sort:hover{border-color:#cfe0ff}
+.det-sort.active{background:#eaf0ff;color:var(--navy-700);border-color:#cfe0ff}
+.det-list{display:flex;flex-direction:column}
+.det-row{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.det-row:last-child{border-bottom:0}
+.det-rank{flex:0 0 23px;height:23px;border-radius:7px;background:#eef1f7;color:var(--muted);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;font-variant-numeric:tabular-nums}
+.det-rank.top{background:linear-gradient(120deg,var(--navy-700),var(--navy-600));color:#fff}
+.det-main{flex:1;min-width:0}
+.det-line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.det-name{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:flex-start;gap:8px;min-width:0;word-break:break-word}
+.det-name .det-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:5px}
+.det-vals{flex:0 0 auto;text-align:right}
+.det-vals b{font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.det-sub{display:flex;align-items:center;gap:9px;margin-top:3px;flex-wrap:wrap}
+.det-rp{font-size:11.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.det-share{font-size:11px;color:var(--label);font-weight:600}
+.det-bar{height:7px;border-radius:5px;background:#eef1f7;margin-top:8px;overflow:hidden}
+.det-bar>i{display:block;height:100%;border-radius:5px}
+
+/* ---------- Vis Panel & Misc ---------- */
+.vis-toggle-btn{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+.vis-panel{position:fixed;top:0;right:0;height:100vh;width:min(420px,100%);background:var(--bg);z-index:95;transform:translateX(100%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(10,23,64,.15)}
+.vis-panel.open{transform:none}
+.vis-panel-h{padding:15px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.vis-panel-h h3{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
+.vis-panel-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.vis-group{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.vis-group-h{font-size:12px;font-weight:800;color:var(--navy-700);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.vis-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.vis-item:last-child{border-bottom:0}
+.vis-item-label{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.toggle-sw{position:relative;width:42px;height:24px;cursor:pointer;flex:0 0 42px}
+.toggle-sw input{opacity:0;width:0;height:0;position:absolute}
+.toggle-sw .sw-track{position:absolute;inset:0;background:#d1d9ef;border-radius:12px;transition:.2s}
+.toggle-sw input:checked + .sw-track{background:var(--navy-700)}
+.toggle-sw .sw-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:.2s}
+.toggle-sw input:checked ~ .sw-thumb{left:21px}
+.vis-panel-foot{padding:12px 18px;background:#fff;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.card-hidden{display:none !important}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy-800);color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 12px 30px rgba(10,23,64,.4);z-index:120;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+
+/* ---------- Progress Area & EPC Breakdown ---------- */
+.area-epc-row{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;align-items:start}
+.area-epc-wrap{display:grid;grid-template-columns:1.15fr .95fr;gap:14px;align-items:stretch}
+.area-epc-chart{height:262px;min-width:0}
+.area-summary{display:grid;grid-template-columns:1fr;gap:9px}
+.area-card{border:1px solid var(--line);background:#f8fafd;border-radius:13px;padding:10px 12px;min-width:0}
+.area-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.area-title{font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.area-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.area-packages{font-size:10.5px;font-weight:700;color:var(--label);white-space:nowrap}
+.area-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.area-metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.area-metric span{display:block;font-size:9.5px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.area-metric b{display:block;font-size:13px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.area-metric b.pos{color:var(--green)} .area-metric b.neg{color:var(--red)} .area-metric b.warn{color:var(--orange)}
+.epc-matrix{margin-top:14px;border:1px solid var(--line);border-radius:13px;overflow:auto;background:#fff}
+.epc-table{width:100%;border-collapse:collapse;min-width:980px}
+.epc-table th{font-size:10px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.35px;background:#f8fafd;border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;white-space:nowrap}
+.epc-table td{padding:10px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.epc-table tbody tr:last-child td{border-bottom:0}
+.epc-work{min-width:190px}
+.epc-area-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:#eef1f7;color:var(--navy-700);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.25px;margin-bottom:5px}
+.epc-scope{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.25}
+.epc-cell{min-width:150px}
+.epc-cell-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.epc-cell-top span{font-size:10px;font-weight:800;color:var(--label);text-transform:uppercase}.epc-cell-top b{font-size:11px;font-weight:800;color:var(--ink)}
+.epc-track{height:8px;background:#eef1f7;border-radius:8px;overflow:hidden;position:relative}
+.epc-track i{display:block;height:100%;border-radius:8px;background:var(--navy-700)}
+.epc-dual{display:flex;flex-direction:column;gap:4px}.epc-dual .epc-track:first-child i{background:var(--navy-700)}.epc-dual .epc-track:last-child i{background:var(--green)}
+.epc-dev{font-size:12px;font-weight:800;white-space:nowrap}.epc-dev.pos{color:var(--green)}.epc-dev.neg{color:var(--red)}.epc-dev.flat{color:var(--label)}
+.epc-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.epc-leg{display:inline-flex;align-items:center;gap:6px}.epc-leg i{display:block;width:18px;height:7px;border-radius:8px;background:var(--navy-700)}.epc-leg.actual i{background:var(--green)}
+.epc-edit-wrap{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%}
+.epc-edit-card{border:1px solid var(--line);border-radius:12px;background:#f8fafd;padding:11px;min-width:0;max-width:100%;overflow:hidden}
+.epc-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px;min-width:0}
+.epc-edit-head b{font-size:13px;color:var(--ink)}.epc-edit-head span{display:block;font-size:10.5px;font-weight:700;color:var(--label);margin-top:2px}
+.epc-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;width:100%}
+.epc-edit-phase{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;max-width:100%;overflow:hidden}
+.epc-edit-phase label{display:block;font-size:10px;font-weight:800;color:var(--navy-700);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.epc-input-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;width:100%}
+.epc-input-pair input{font-size:12px;padding:7px 8px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+@media (max-width:1100px){.area-epc-wrap{grid-template-columns:1fr}}
+@media (max-width:680px){.area-metrics{grid-template-columns:1fr}.epc-edit-grid{grid-template-columns:1fr}.area-epc-chart{height:230px}}
+
+/* Grid Handlers */
+.kpi-row[data-count="1"]{grid-template-columns:1fr} .kpi-row[data-count="2"]{grid-template-columns:repeat(2,1fr)}
+.kpi-row[data-count="3"]{grid-template-columns:repeat(3,1fr)} .kpi-row[data-count="4"]{grid-template-columns:repeat(4,1fr)}
+.kpi-row[data-count="5"]{grid-template-columns:repeat(5,1fr)} .kpi-row[data-count="6"]{grid-template-columns:repeat(6,1fr)}
+.kpi-row[data-count="7"]{grid-template-columns:repeat(7,1fr)}
+.charts-row[data-count="1"]{grid-template-columns:1fr} .charts-row[data-count="2"]{grid-template-columns:1fr 1fr}
+.charts-row[data-count="3"]{grid-template-columns:1.4fr 1fr 1.2fr} .charts-row[data-count="4"]{grid-template-columns:1.35fr 1.05fr 1.2fr 1.05fr}
+.summary-row[data-count="1"]{grid-template-columns:1fr} .summary-row[data-count="2"]{grid-template-columns:1fr 1fr}
+.summary-row[data-count="3"]{grid-template-columns:1.2fr 1.2fr 1fr} .summary-row[data-count="4"]{grid-template-columns:1.2fr 1.2fr 1fr 1fr}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:1280px){.kpi-row{grid-template-columns:repeat(4,1fr)} .charts-row,.summary-row{grid-template-columns:1fr 1fr} .title{font-size:18px}}
+@media (max-width:980px){.title-wrap,.brand-tag{display:none}}
+@media (max-width:680px){.topbar{flex-wrap:wrap;gap:10px;padding:10px 16px} .controls{width:100%} .kpi-row{grid-template-columns:repeat(2,1fr)} .charts-row,.summary-row,.donut-grid{grid-template-columns:1fr}}
+
+/* ---------- Stage 2: Advanced detail tables (non-destructive upgrade) ---------- */
+.detail-table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.detail-table th{font-size:10px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.35px;text-align:left;background:#f8fafd;border-bottom:1px solid var(--line);padding:8px 9px;white-space:nowrap}
+.detail-table td{font-size:11.5px;font-weight:600;color:var(--ink);border-bottom:1px dashed var(--line);padding:8px 9px;vertical-align:top}
+.detail-table tr:last-child td{border-bottom:0}
+.detail-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail-table .muted{color:var(--muted);font-size:10.8px;font-weight:700}
+.detail-table .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:800;color:#fff;white-space:nowrap}
+.detail-table-wrap{width:100%;overflow:auto;border-radius:12px}
+.month-progress{display:flex;align-items:center;gap:7px;min-width:92px}
+.month-progress b{font-size:11px;font-weight:800;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.month-bar{flex:1;height:6px;background:#eef1f7;border-radius:5px;overflow:hidden;min-width:46px}
+.month-bar i{display:block;height:100%;border-radius:5px;background:var(--navy-700)}
+.editor-table{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+.editor-table-head,.mp-load-row,.mat-req-row,.act-plan-row{display:grid;gap:6px;align-items:center;min-width:720px;padding:6px;border-bottom:1px dashed var(--line)}
+.editor-table-head{font-size:10px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.3px;background:#f8fafd;position:sticky;top:0;z-index:1}
+.editor-table .mp-load-row:last-child,.editor-table .mat-req-row:last-child,.editor-table .act-plan-row:last-child{border-bottom:0}
+.mp-load-row,.editor-table-head.mp-load-head{grid-template-columns:104px 1fr 1fr 58px 58px 58px 32px}
+.mat-req-row,.editor-table-head.mat-req-head{grid-template-columns:92px 104px 1.35fr 70px 54px 104px 108px 32px}
+.act-plan-row,.editor-table-head.act-plan-head{grid-template-columns:1.35fr 94px 72px 72px 72px 32px}
+.mp-load-row input,.mat-req-row input,.act-plan-row input,.act-plan-row select{font-family:inherit;font-size:11.5px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#f8fafd;color:var(--ink);outline:none;width:100%;min-width:0}
+.mp-load-row input:focus,.mat-req-row input:focus,.act-plan-row input:focus,.act-plan-row select:focus{border-color:var(--blue);background:#fff}
+.btn-inline-detail{white-space:nowrap}
+
+/* ---------- Cash Management Detail Upgrade ---------- */
+.cash-term-row,.cash-out-row,.eac-row,.editor-table-head.cash-term-head,.editor-table-head.cash-out-head,.editor-table-head.eac-head{display:grid;gap:6px;align-items:center;padding:6px;border-bottom:1px dashed var(--line)}
+.editor-table-head.cash-term-head,.editor-table-head.cash-out-head,.editor-table-head.eac-head{font-size:10px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.3px;background:#f8fafd;position:sticky;top:0;z-index:1}
+.cash-term-row,.editor-table-head.cash-term-head{grid-template-columns:78px 1.1fr 104px 104px 116px 86px 32px;min-width:810px}
+.cash-out-row,.editor-table-head.cash-out-head{grid-template-columns:90px repeat(5,108px) 116px 32px;min-width:840px}
+.eac-row,.editor-table-head.eac-head{grid-template-columns:1.2fr 116px 110px 1.25fr 32px;min-width:760px}
+.cash-term-row input,.cash-term-row select,.cash-out-row input,.eac-row input,.eac-row select{font-family:inherit;font-size:11.5px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#f8fafd;color:var(--ink);outline:none;width:100%;min-width:0}
+.cash-term-row input:focus,.cash-term-row select:focus,.cash-out-row input:focus,.eac-row input:focus,.eac-row select:focus{border-color:var(--blue);background:#fff}
+.cash-detail-section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.cash-detail-section h4{margin:0 0 9px;font-size:13px;font-weight:800;color:var(--navy-700);display:flex;align-items:center;gap:7px}
+.eac-formula{background:linear-gradient(120deg,var(--navy-700),var(--navy-600));color:#fff;border-radius:13px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.eac-formula .k{font-size:10px;font-weight:800;color:#cbd5ff;text-transform:uppercase;letter-spacing:.4px}.eac-formula .v{font-size:16px;font-weight:800}.eac-dev-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.eac-dev-item{background:#f8fafd;border:1px solid var(--line);border-radius:11px;padding:9px 10px}.eac-dev-item b{font-size:11.5px;color:var(--ink)}.eac-dev-item span{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.35}
+@media (max-width:680px){.eac-dev-list{grid-template-columns:1fr}}
+
+
+
+/* ---------- Access Ready Upgrade: Login, Project Guard & Online Status ---------- */
+.project-dd{width:340px}
+.project-dd .pd-item{align-items:flex-start;gap:10px}
+.project-dd .proj-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.project-dd .proj-copy b{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:245px}
+.project-dd .proj-copy small{font-size:10.5px;color:var(--label);font-weight:700;line-height:1.3}
+.project-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.9px;line-height:1}
+.project-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.16);display:inline-block}
+.online-dot.on{background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.online-dot.off{background:var(--label);box-shadow:0 0 0 3px rgba(138,147,171,.18)}
+.access-lock{position:fixed;inset:0;background:linear-gradient(135deg,rgba(10,23,64,.78),rgba(21,52,127,.82));backdrop-filter:blur(7px);z-index:140;display:none;align-items:center;justify-content:center;padding:22px}
+.access-lock.open{display:flex}
+.access-card{width:min(460px,100%);background:#fff;border:1px solid rgba(255,255,255,.3);border-radius:20px;box-shadow:0 28px 80px rgba(10,23,64,.38);padding:20px;color:var(--ink)}
+.access-top{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.access-ic{width:42px;height:42px;border-radius:14px;background:linear-gradient(120deg,var(--navy-700),var(--navy-600));color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 42px}
+.access-title{font-size:18px;font-weight:800;line-height:1.2}
+.access-sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.45}
+.access-field{display:flex;flex-direction:column;gap:5px;margin-top:11px}
+.access-field label{font-size:11px;font-weight:800;color:var(--label);text-transform:uppercase;letter-spacing:.4px}
+.access-field input,.access-field select{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#f8fafd;border-radius:11px;padding:10px 11px;color:var(--ink);outline:none;width:100%}
+.access-field input:focus,.access-field select:focus{border-color:var(--blue);background:#fff}
+.access-row{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-top:13px;flex-wrap:wrap}
+.access-note{font-size:10.7px;color:var(--muted);font-weight:600;line-height:1.45;background:#f8fafd;border:1px dashed var(--line);padding:9px 10px;border-radius:11px;margin-top:12px}
+.access-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.demo-btn{border:1px solid var(--line);background:#fff;color:var(--navy-700);font-family:inherit;border-radius:10px;padding:8px 7px;font-size:10.8px;font-weight:800;cursor:pointer}
+.demo-btn:hover{background:#eef1f7}
+.access-user-line{font-size:10.5px;color:#cbd5ff;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.pin-overlay{position:fixed;inset:0;background:rgba(10,23,64,.58);z-index:150;display:none;align-items:center;justify-content:center;padding:22px}
+.pin-overlay.open{display:flex}
+.pin-card{width:min(390px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(10,23,64,.36);padding:18px;color:var(--ink)}
+.pin-card h3{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.pin-card p{margin:6px 0 12px;font-size:12px;line-height:1.5;color:var(--muted);font-weight:600}
+.pin-card input{width:100%;font-family:inherit;font-size:18px;font-weight:800;text-align:center;letter-spacing:5px;border:1px solid var(--line);background:#f8fafd;border-radius:12px;padding:11px;outline:none;color:var(--ink)}
+.pin-card input:focus{border-color:var(--blue);background:#fff}
+.pin-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:13px}
+body.access-blocked .main,body.access-blocked .topbar{filter:blur(1.5px);pointer-events:none;user-select:none}
+@media (max-width:980px){.access-user-line{display:none}.project-dd{right:auto;left:0}.access-demo{grid-template-columns:1fr}.project-badge{display:none}}
+
+
+/* ---------- Header Polish Upgrade: keep title large & controls tidy ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid;
+    grid-template-columns:minmax(330px,.95fr) minmax(510px,1.18fr) minmax(760px,auto);
+    align-items:center;
+    gap:18px;
+    padding:12px 28px;
+  }
+  .brand{min-width:0;width:100%;gap:14px}
+  .brand-name{font-size:22px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+  .brand-tag{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:310px;color:#d4dcff}
+  .logo img{height:34px;max-width:130px}.logo.has-img{padding:6px 8px;border-radius:10px}
+  .title-wrap{min-width:0;text-align:left;justify-self:start;width:100%}
+  .title{font-size:clamp(25px,1.62vw,31px);line-height:.98;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subtitle{justify-content:flex-start;margin-top:6px;gap:8px;letter-spacing:2.8px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
+  .meeting-mode-pill,.project-badge{flex:0 0 auto;letter-spacing:.45px}
+  .controls{justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:nowrap;min-width:0;width:auto}
+  .chip{height:48px;padding:7px 12px;flex:0 0 auto;min-width:0}
+  .chip span{font-size:9px;letter-spacing:.55px}
+  .chip b{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #projectChip{width:150px} #projectChip b{max-width:84px}
+  #onlineStatusChip{width:140px} #onlineStatusChip b{max-width:80px}
+  #meetingChip{width:244px} #meetingChip b{max-width:170px}
+  #periodChip{width:146px} #periodChip b{max-width:78px}
+  .btn-edit,.vis-toggle-btn{height:48px;white-space:nowrap;flex:0 0 auto;align-items:center}
+  .upd{flex:0 0 132px;min-width:132px;margin-left:2px}
+  .upd b{white-space:nowrap}
+}
+@media (min-width:981px) and (max-width:1660px){
+  .topbar{grid-template-columns:minmax(280px,.9fr) minmax(430px,1fr) minmax(660px,auto);gap:14px;padding:11px 20px}
+  .brand-name{font-size:19px;max-width:250px}.brand-tag{max-width:260px}
+  .title{font-size:clamp(22px,1.55vw,27px)}
+  #onlineStatusChip{display:none}
+  #projectChip{width:136px}#projectChip b{max-width:72px}
+  #meetingChip{width:218px}#meetingChip b{max-width:148px}
+  #periodChip{width:132px}
+  .btn-edit,.vis-toggle-btn{padding-left:12px;padding-right:12px}
+  .upd{flex-basis:122px;min-width:122px}
+}
+@media (min-width:981px) and (max-width:1360px){
+  .topbar{grid-template-columns:minmax(245px,.8fr) minmax(360px,1fr) minmax(560px,auto);gap:12px;padding:10px 16px}
+  .brand-name{font-size:17px;max-width:215px}.brand-tag{font-size:10px;max-width:220px}
+  .title{font-size:21px}
+  #projectChip{display:none}
+  #meetingChip{width:200px}#meetingChip b{max-width:132px}
+  #periodChip{width:122px}
+  .vis-toggle-btn{display:none}
+  .upd{display:none}
+}
+
+
+
+/* ---------- Header Balance Fix: title tetap besar, chip project/status tetap ada ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid !important;
+    grid-template-columns:minmax(300px,340px) minmax(560px,1fr) minmax(760px,auto) !important;
+    align-items:center !important;
+    gap:16px !important;
+    padding:10px 24px !important;
+    min-height:92px !important;
+    overflow:visible !important;
+  }
+  .brand{min-width:0 !important;width:100% !important;gap:14px !important;overflow:hidden !important}
+  .brand-name{font-size:22px !important;line-height:1.05 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:265px !important}
+  .brand-tag{font-size:11.5px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:285px !important;color:#d4dcff !important}
+  .logo img{height:34px !important;max-width:130px !important}.logo.has-img{padding:6px 8px !important;border-radius:10px !important}
+  .title-wrap{min-width:0 !important;text-align:left !important;justify-self:stretch !important;width:100% !important;overflow:visible !important;z-index:1 !important}
+  .title{font-size:clamp(28px,1.85vw,35px) !important;line-height:1.02 !important;letter-spacing:.2px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important}
+  .subtitle{justify-content:flex-start !important;margin-top:5px !important;gap:8px !important;letter-spacing:2.6px !important;white-space:nowrap !important;overflow:hidden !important;flex-wrap:nowrap !important;max-width:100% !important}
+  .meeting-mode-pill,.project-badge{flex:0 0 auto !important;letter-spacing:.45px !important;font-size:9.5px !important;padding:3px 9px !important}
+  .controls{
+    justify-self:end !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:8px !important;
+    row-gap:7px !important;
+    flex-wrap:wrap !important;
+    width:100% !important;
+    max-width:860px !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    z-index:2 !important;
+  }
+  .chip{height:43px !important;padding:6px 10px !important;flex:0 0 auto !important;min-width:0 !important;border-radius:11px !important}
+  .chip span{font-size:8.7px !important;letter-spacing:.55px !important}
+  .chip b{font-size:12.7px !important;line-height:1.05 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:block !important}
+  #projectChip{width:136px !important;order:1 !important} #projectChip b{max-width:70px !important}
+  #onlineStatusChip{width:126px !important;order:2 !important} #onlineStatusChip b{max-width:66px !important}
+  #meetingChip{width:218px !important;order:3 !important} #meetingChip b{max-width:145px !important}
+  #periodChip{width:132px !important;order:4 !important} #periodChip b{max-width:70px !important}
+  .btn-edit{height:43px !important;order:5 !important;padding:0 14px !important;white-space:nowrap !important;flex:0 0 auto !important;align-items:center !important}
+  .vis-toggle-btn{height:43px !important;order:6 !important;padding:0 13px !important;white-space:nowrap !important;flex:0 0 auto !important;align-items:center !important}
+  .upd{order:7 !important;flex:0 0 125px !important;min-width:125px !important;margin-left:2px !important}
+  .upd span{font-size:8.8px !important}.upd b{font-size:11.5px !important;white-space:nowrap !important}
+}
+@media (min-width:981px) and (max-width:1700px){
+  .topbar{grid-template-columns:minmax(270px,305px) minmax(500px,1fr) minmax(650px,auto) !important;gap:13px !important;padding:10px 18px !important;min-height:96px !important}
+  .brand-name{font-size:19px !important;max-width:220px !important}.brand-tag{font-size:10.5px !important;max-width:235px !important}
+  .title{font-size:clamp(25px,1.72vw,31px) !important}
+  .controls{max-width:730px !important;gap:7px !important;row-gap:7px !important}
+  #projectChip{width:126px !important} #projectChip b{max-width:63px !important}
+  #onlineStatusChip{width:118px !important} #onlineStatusChip b{max-width:58px !important}
+  #meetingChip{width:202px !important} #meetingChip b{max-width:132px !important}
+  #periodChip{width:120px !important} #periodChip b{max-width:62px !important}
+  .btn-edit{padding:0 12px !important}.vis-toggle-btn{padding:0 11px !important}
+  .upd{flex-basis:112px !important;min-width:112px !important}
+}
+@media (min-width:981px) and (max-width:1400px){
+  .topbar{grid-template-columns:minmax(230px,260px) minmax(420px,1fr) minmax(520px,auto) !important;gap:11px !important;padding:10px 14px !important;min-height:100px !important}
+  .brand-name{font-size:17px !important;max-width:185px !important}.brand-tag{font-size:9.8px !important;max-width:190px !important}
+  .title{font-size:clamp(22px,1.62vw,27px) !important}
+  .subtitle{letter-spacing:2.2px !important}.project-badge{display:none !important}
+  .controls{max-width:585px !important;gap:7px !important;row-gap:7px !important}
+  #projectChip{width:118px !important;display:flex !important} #projectChip b{max-width:58px !important}
+  #onlineStatusChip{width:106px !important;display:flex !important} #onlineStatusChip b{max-width:50px !important}
+  #meetingChip{width:188px !important} #meetingChip b{max-width:118px !important}
+  #periodChip{width:112px !important} #periodChip b{max-width:56px !important}
+  .vis-toggle-btn{display:flex !important}
+  .upd{display:none !important}
+}
+@media (max-width:980px){
+  .topbar{display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:10px !important;padding:10px 16px !important}
+  .title-wrap{order:2 !important;display:block !important;width:100% !important;text-align:left !important}
+  .title{font-size:22px !important;white-space:normal !important;line-height:1.05 !important}
+  .subtitle{justify-content:flex-start !important}
+  .controls{order:3 !important;width:100% !important;display:flex !important;flex-wrap:wrap !important;gap:8px !important}
+}
+
+
+
+/* ---------- Header Project Panel + Persistent Access Fix ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid !important;
+    grid-template-columns:minmax(300px,370px) minmax(560px,1fr) minmax(610px,auto) !important;
+    align-items:center !important;
+    gap:16px !important;
+    padding:12px 26px !important;
+    min-height:84px !important;
+    overflow:visible !important;
+  }
+  .title-wrap{justify-self:start !important;text-align:left !important;min-width:0 !important;z-index:1 !important}
+  .title{font-size:clamp(29px,2vw,38px) !important;line-height:1 !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;letter-spacing:.15px !important}
+  .subtitle{justify-content:flex-start !important;gap:8px !important;margin-top:5px !important;white-space:nowrap !important;overflow:hidden !important;flex-wrap:nowrap !important}
+  .project-badge{display:none !important}
+  .controls{justify-self:end !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:10px !important;flex-wrap:nowrap !important;width:auto !important;max-width:none !important;min-width:0 !important;overflow:visible !important;z-index:2 !important}
+  .controls>#meetingChip{width:244px !important;order:2 !important}
+  .controls>#meetingChip b{max-width:170px !important}
+  .controls>#periodChip{width:146px !important;order:3 !important}
+  .controls>#periodChip b{max-width:78px !important}
+  .controls>.btn-edit{height:46px !important;order:4 !important;white-space:nowrap !important;padding:0 15px !important}
+  .controls>.vis-toggle-btn{height:46px !important;order:5 !important;white-space:nowrap !important;padding:0 14px !important;display:flex !important}
+  .controls>.upd{order:6 !important;flex:0 0 132px !important;min-width:132px !important;display:block !important}
+}
+.access-info-btn{height:46px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.11);color:#fff;border-radius:12px;padding:0 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap;order:1}
+.access-info-btn:hover,.access-info-btn.open{background:rgba(255,255,255,.22)}
+.access-info-btn span{font-size:12.5px;font-weight:800}.access-info-btn i:last-child{font-size:10px;opacity:.75;transition:.18s}.access-info-btn.open i:last-child{transform:rotate(180deg)}
+.access-info-panel{grid-column:1 / -1;display:none;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:2px;padding:9px 12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.access-info-panel.open{display:flex}
+.access-info-title{display:flex;align-items:center;gap:10px;min-width:0;color:#fff}.access-info-title>i{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12)}.access-info-title b{display:block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}.access-info-title span{display:block;font-size:11px;font-weight:700;color:#cbd5ff;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:480px}
+.access-info-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.access-info-actions .info-chip{height:43px !important;padding:6px 10px !important;flex:0 0 auto !important}.access-info-actions #projectChip{width:230px !important;display:flex !important;position:relative}.access-info-actions #projectChip b{max-width:150px !important}.access-info-actions #onlineStatusChip{width:170px !important;display:flex !important}.access-info-actions #onlineStatusChip b{max-width:105px !important}
+.access-logout-btn{height:43px;border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:0 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.access-logout-btn:hover{background:rgba(255,255,255,.2)}
+@media (min-width:981px) and (max-width:1600px){
+  .topbar{grid-template-columns:minmax(270px,320px) minmax(470px,1fr) minmax(520px,auto) !important;padding:11px 18px !important;gap:13px !important}
+  .brand-name{font-size:20px !important;max-width:235px !important}.brand-tag{max-width:245px !important}
+  .title{font-size:clamp(25px,1.85vw,32px) !important}
+  .controls{gap:8px !important}.controls>#meetingChip{width:218px !important}.controls>#meetingChip b{max-width:145px !important}.controls>#periodChip{width:130px !important}.controls>.upd{display:none !important}.access-info-btn span{display:none}.access-info-btn{width:46px;justify-content:center;padding:0}.access-info-btn i:last-child{display:none}
+}
+@media (min-width:981px) and (max-width:1280px){
+  .topbar{grid-template-columns:minmax(230px,280px) minmax(360px,1fr) minmax(420px,auto) !important}
+  .title{font-size:clamp(22px,1.7vw,27px) !important}.brand-name{font-size:17px !important;max-width:190px !important}.brand-tag{font-size:10px !important;max-width:200px !important}.controls>#meetingChip{width:198px !important}.controls>#periodChip{width:118px !important}.vis-toggle-btn{display:none !important}
+}
+@media (max-width:980px){
+  .access-info-btn{height:42px;padding:0 12px}.access-info-panel{order:4;display:none;flex-direction:column;align-items:stretch;margin-top:0}.access-info-panel.open{display:flex}.access-info-title span{max-width:100%}.access-info-actions{justify-content:flex-start}.access-info-actions #projectChip,.access-info-actions #onlineStatusChip{width:100% !important}.access-logout-btn{width:100%;justify-content:center}
+}
+
+
+
+/* ---------- FINAL HEADER CLEAN FIX: no overlap, title readable, project/status stays in expandable panel ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid !important;
+    grid-template-columns:minmax(280px,390px) minmax(0,1fr) !important;
+    grid-template-rows:auto auto auto !important;
+    grid-template-areas:
+      "brand title"
+      "controls controls"
+      "projectpanel projectpanel" !important;
+    align-items:center !important;
+    gap:8px 22px !important;
+    padding:14px 24px 12px !important;
+    min-height:0 !important;
+    overflow:visible !important;
+  }
+  .topbar>.brand{
+    grid-area:brand !important;
+    min-width:0 !important;
+    width:100% !important;
+    overflow:hidden !important;
+  }
+  .topbar>.title-wrap{
+    grid-area:title !important;
+    min-width:0 !important;
+    width:100% !important;
+    text-align:left !important;
+    justify-self:stretch !important;
+    overflow:hidden !important;
+    z-index:1 !important;
+  }
+  .topbar .title{
+    font-size:clamp(30px,2.35vw,42px) !important;
+    line-height:1 !important;
+    letter-spacing:.15px !important;
+    white-space:nowrap !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    max-width:none !important;
+  }
+  .topbar .subtitle{
+    justify-content:flex-start !important;
+    margin-top:6px !important;
+    gap:8px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    flex-wrap:nowrap !important;
+  }
+  .topbar .project-badge{display:none !important;}
+  .topbar>.controls{
+    grid-area:controls !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:10px !important;
+    flex-wrap:wrap !important;
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    z-index:5 !important;
+    padding-top:2px !important;
+  }
+  .topbar>.controls .access-info-btn,
+  .topbar>.controls #meetingChip,
+  .topbar>.controls #periodChip,
+  .topbar>.controls .btn-edit,
+  .topbar>.controls .vis-toggle-btn{
+    height:44px !important;
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+  }
+  .topbar>.controls .access-info-btn{
+    width:auto !important;
+    padding:0 14px !important;
+    justify-content:center !important;
+    order:1 !important;
+  }
+  .topbar>.controls .access-info-btn span{display:inline !important;}
+  .topbar>.controls .access-info-btn i:last-child{display:inline-block !important;}
+  .topbar>.controls #meetingChip{width:245px !important;order:2 !important;}
+  .topbar>.controls #meetingChip b{max-width:170px !important;}
+  .topbar>.controls #periodChip{width:145px !important;order:3 !important;}
+  .topbar>.controls #periodChip b{max-width:76px !important;}
+  .topbar>.controls .btn-edit{order:4 !important;padding:0 16px !important;}
+  .topbar>.controls .vis-toggle-btn{order:5 !important;padding:0 15px !important;display:flex !important;}
+  .topbar>.controls .upd{order:6 !important;flex:0 0 auto !important;min-width:138px !important;display:block !important;margin-left:2px !important;}
+  .topbar>.access-info-panel{
+    grid-area:projectpanel !important;
+    grid-column:1 / -1 !important;
+    width:100% !important;
+    margin-top:2px !important;
+  }
+  .access-info-panel.open{display:flex !important;}
+}
+@media (min-width:981px) and (max-width:1280px){
+  .topbar{
+    grid-template-columns:minmax(230px,300px) minmax(0,1fr) !important;
+    gap:8px 14px !important;
+    padding:12px 16px !important;
+  }
+  .topbar .brand-name{font-size:18px !important;max-width:220px !important;}
+  .topbar .brand-tag{font-size:10.3px !important;max-width:230px !important;}
+  .topbar .title{font-size:clamp(25px,2.2vw,31px) !important;}
+  .topbar>.controls{justify-content:flex-start !important;}
+  .topbar>.controls #meetingChip{width:220px !important;}
+  .topbar>.controls #periodChip{width:132px !important;}
+  .topbar>.controls .upd{display:none !important;}
+}
+@media (min-width:981px) and (max-width:1120px){
+  .topbar .title{white-space:normal !important;line-height:1.04 !important;overflow:visible !important;}
+  .topbar>.controls .vis-toggle-btn{display:none !important;}
+}
+
+
+
+/* ---------- FINAL REFERENCE HEADER + FOOTER PROJECT PANEL FIX ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid !important;
+    grid-template-columns:minmax(330px,390px) minmax(470px,1fr) auto !important;
+    grid-template-rows:auto !important;
+    grid-template-areas:"brand title controls" !important;
+    align-items:center !important;
+    gap:20px !important;
+    padding:10px 28px !important;
+    min-height:86px !important;
+    overflow:visible !important;
+  }
+  .topbar>.brand{grid-area:brand !important;min-width:0 !important;width:100% !important;overflow:hidden !important;gap:14px !important}
+  .topbar>.title-wrap{grid-area:title !important;min-width:0 !important;width:100% !important;text-align:left !important;justify-self:stretch !important;overflow:visible !important;z-index:1 !important}
+  .topbar>.controls{grid-area:controls !important;justify-self:end !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:10px !important;flex-wrap:nowrap !important;width:auto !important;max-width:none !important;min-width:0 !important;overflow:visible !important;z-index:2 !important;padding-top:0 !important}
+  .topbar .brand-name{font-size:21px !important;line-height:1.05 !important;max-width:280px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  .topbar .brand-tag{font-size:11px !important;max-width:300px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;color:#dbe4ff !important}
+  .topbar .logo.has-img{padding:6px 8px !important;border-radius:10px !important}.topbar .logo img{height:34px !important;max-width:130px !important}
+  .topbar .title{font-size:clamp(26px,2vw,34px) !important;line-height:1.02 !important;letter-spacing:.2px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important}
+  .topbar .subtitle{justify-content:flex-start !important;margin-top:5px !important;gap:8px !important;letter-spacing:2.6px !important;white-space:nowrap !important;overflow:hidden !important;flex-wrap:nowrap !important;max-width:100% !important}
+  .topbar .project-badge{display:none !important}
+  .topbar>.controls #meetingChip{width:245px !important;height:48px !important;order:1 !important;flex:0 0 auto !important}.topbar>.controls #meetingChip b{max-width:170px !important}
+  .topbar>.controls #periodChip{width:146px !important;height:48px !important;order:2 !important;flex:0 0 auto !important}.topbar>.controls #periodChip b{max-width:78px !important}
+  .topbar>.controls .btn-edit{height:48px !important;order:3 !important;white-space:nowrap !important;padding:0 17px !important;flex:0 0 auto !important}
+  .topbar>.controls .vis-toggle-btn{height:48px !important;order:4 !important;white-space:nowrap !important;padding:0 16px !important;display:flex !important;flex:0 0 auto !important}
+  .topbar>.controls .upd{order:5 !important;flex:0 0 138px !important;min-width:138px !important;display:block !important;margin-left:2px !important}
+  .topbar>.controls .access-info-btn{display:none !important}
+}
+@media (min-width:981px) and (max-width:1580px){
+  .topbar{grid-template-columns:minmax(280px,330px) minmax(360px,1fr) auto !important;gap:16px !important;padding:10px 20px !important}
+  .topbar .brand-name{font-size:19px !important;max-width:230px !important}.topbar .brand-tag{font-size:10px !important;max-width:245px !important}
+  .topbar .title{font-size:clamp(23px,1.82vw,30px) !important}
+  .topbar>.controls{gap:8px !important}.topbar>.controls #meetingChip{width:220px !important}.topbar>.controls #meetingChip b{max-width:148px !important}.topbar>.controls #periodChip{width:132px !important}.topbar>.controls .upd{display:none !important}
+}
+@media (min-width:981px) and (max-width:1240px){
+  .topbar{grid-template-columns:minmax(230px,280px) minmax(320px,1fr) auto !important;gap:12px !important;padding:10px 16px !important}
+  .topbar .brand-name{font-size:17px !important;max-width:190px !important}.topbar .brand-tag{font-size:9.8px !important;max-width:200px !important}
+  .topbar .title{font-size:clamp(20px,1.65vw,25px) !important}.topbar>.controls #meetingChip{width:198px !important}.topbar>.controls #periodChip{width:118px !important}.topbar>.controls .vis-toggle-btn{display:none !important}
+}
+@media (max-width:980px){
+  .topbar{display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:10px !important;padding:10px 16px !important}.topbar .title-wrap{display:block !important;flex:1 1 100% !important;text-align:left !important}.topbar .controls{width:100% !important;display:flex !important;gap:8px !important;flex-wrap:wrap !important}.topbar .project-badge{display:none !important}
+}
+.project-footer-dock{position:fixed;left:22px;right:22px;bottom:18px;z-index:88;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}.project-footer-dock>*{pointer-events:auto}.project-footer-dock .footer-info-toggle{height:42px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(120deg,var(--navy-700),var(--navy-600));box-shadow:0 12px 32px rgba(10,23,64,.28);color:#fff;border-radius:14px;padding:0 14px;font-family:inherit;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:9px;cursor:pointer}.project-footer-dock .footer-info-toggle:hover,.project-footer-dock .footer-info-toggle.open{filter:brightness(1.08)}.project-footer-dock .footer-info-toggle i:last-child{transition:.18s}.project-footer-dock .footer-info-toggle.open i:last-child{transform:rotate(180deg)}
+.project-footer-dock .footer-project-panel{display:none;width:min(960px,100%);max-width:960px;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(120deg,var(--navy-800),var(--navy-700));color:#fff;border-radius:16px;box-shadow:0 16px 44px rgba(10,23,64,.30);backdrop-filter:blur(8px);margin:0}.project-footer-dock .footer-project-panel.open{display:flex !important}.project-footer-dock .access-info-title{color:#fff;min-width:0}.project-footer-dock .access-info-title>i{background:rgba(255,255,255,.14)}.project-footer-dock .access-info-title span{max-width:380px;color:#dce6ff}.project-footer-dock .access-info-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.project-footer-dock .access-info-actions #projectChip{width:255px !important;height:44px !important;display:flex !important;position:relative}.project-footer-dock .access-info-actions #projectChip b{max-width:170px !important}.project-footer-dock .access-info-actions #onlineStatusChip{width:175px !important;height:44px !important;display:flex !important}.project-footer-dock .access-info-actions #onlineStatusChip b{max-width:110px !important}.project-footer-dock .access-logout-btn{height:44px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:0 14px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.project-footer-dock .access-logout-btn:hover{background:rgba(255,255,255,.22)}
+.project-footer-dock #projectDD{bottom:calc(100% + 8px);top:auto;left:0;right:auto}.main{padding-bottom:98px !important}.toast{bottom:88px !important}
+@media (max-width:980px){.project-footer-dock{left:12px;right:12px;bottom:12px}.project-footer-dock .footer-info-toggle{width:100%;justify-content:center}.project-footer-dock .footer-project-panel{width:100%;max-width:none;flex-direction:column;align-items:stretch}.project-footer-dock .access-info-title span{max-width:100%}.project-footer-dock .access-info-actions{justify-content:flex-start}.project-footer-dock .access-info-actions #projectChip,.project-footer-dock .access-info-actions #onlineStatusChip{width:100% !important}.project-footer-dock .access-logout-btn{width:100%;justify-content:center}.main{padding-bottom:150px !important}}
+
+
+
+/* ---------- HEADER FINAL LIKE RED REFERENCE (NO COLLISION) ---------- */
+@media (min-width:981px){
+  .topbar{
+    display:grid !important;
+    grid-template-columns:minmax(315px,370px) minmax(520px,1fr) max-content !important;
+    grid-template-areas:"brand title controls" !important;
+    align-items:center !important;
+    gap:22px !important;
+    padding:10px 28px !important;
+    min-height:88px !important;
+    overflow:visible !important;
+  }
+  .topbar>.brand{
+    grid-area:brand !important;
+    min-width:0 !important;
+    width:100% !important;
+    overflow:hidden !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:13px !important;
+  }
+  .topbar .logo.has-img{padding:6px 8px !important;border-radius:10px !important;flex:0 0 auto !important}
+  .topbar .logo img{height:34px !important;max-width:124px !important}
+  .topbar .brand-name{
+    font-size:21px !important;
+    line-height:1.05 !important;
+    max-width:285px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  .topbar .brand-tag{
+    font-size:10.8px !important;
+    line-height:1.25 !important;
+    max-width:295px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    color:#dbe4ff !important;
+  }
+  .topbar>.title-wrap{
+    grid-area:title !important;
+    min-width:0 !important;
+    width:100% !important;
+    text-align:left !important;
+    justify-self:stretch !important;
+    overflow:hidden !important;
+    z-index:1 !important;
+  }
+  .topbar .title{
+    font-size:clamp(25px,1.55vw,30px) !important;
+    line-height:1.02 !important;
+    letter-spacing:.15px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:clip !important;
+    max-width:100% !important;
+  }
+  .topbar .subtitle{
+    justify-content:flex-start !important;
+    margin-top:5px !important;
+    gap:9px !important;
+    letter-spacing:2.6px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    flex-wrap:nowrap !important;
+    max-width:100% !important;
+  }
+  .topbar .meeting-mode-pill{
+    max-width:315px !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    white-space:nowrap !important;
+    flex:0 1 auto !important;
+  }
+  .topbar .project-badge{display:none !important}
+  .topbar>.controls{
+    grid-area:controls !important;
+    justify-self:end !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:10px !important;
+    flex-wrap:nowrap !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:none !important;
+    overflow:visible !important;
+    z-index:2 !important;
+    padding-top:0 !important;
+  }
+  .topbar>.controls .access-info-btn{display:none !important}
+  .topbar>.controls #meetingChip,
+  .topbar>.controls #periodChip,
+  .topbar>.controls .btn-edit,
+  .topbar>.controls .vis-toggle-btn{
+    height:46px !important;
+    border-radius:11px !important;
+    flex:0 0 auto !important;
+  }
+  .topbar>.controls #meetingChip{width:226px !important;order:1 !important;padding:6px 11px !important}
+  .topbar>.controls #meetingChip b{max-width:154px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  .topbar>.controls #periodChip{width:140px !important;order:2 !important;padding:6px 11px !important}
+  .topbar>.controls #periodChip b{max-width:78px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  .topbar>.controls .btn-edit{order:3 !important;padding:0 16px !important;white-space:nowrap !important;font-size:12.5px !important}
+  .topbar>.controls .vis-toggle-btn{order:4 !important;padding:0 16px !important;white-space:nowrap !important;display:flex !important;font-size:12.5px !important}
+  .topbar>.controls .upd{order:5 !important;flex:0 0 140px !important;min-width:140px !important;margin-left:4px !important;display:block !important}
+  .topbar>.controls .upd span{font-size:9px !important;letter-spacing:.45px !important}
+  .topbar>.controls .upd b{font-size:12px !important;white-space:nowrap !important}
+}
+@media (min-width:981px) and (max-width:1680px){
+  .topbar{grid-template-columns:minmax(285px,330px) minmax(440px,1fr) max-content !important;gap:16px !important;padding:10px 22px !important}
+  .topbar .brand-name{font-size:19px !important;max-width:235px !important}
+  .topbar .brand-tag{font-size:10px !important;max-width:245px !important}
+  .topbar .title{font-size:clamp(23px,1.35vw,27px) !important}
+  .topbar>.controls{gap:8px !important}
+  .topbar>.controls #meetingChip{width:210px !important}.topbar>.controls #meetingChip b{max-width:140px !important}
+  .topbar>.controls #periodChip{width:132px !important}.topbar>.controls #periodChip b{max-width:72px !important}
+  .topbar>.controls .upd{display:none !important}
+}
+@media (min-width:981px) and (max-width:1320px){
+  .topbar{grid-template-columns:minmax(235px,285px) minmax(330px,1fr) max-content !important;gap:12px !important;padding:9px 16px !important;min-height:82px !important}
+  .topbar .brand-name{font-size:17px !important;max-width:190px !important}
+  .topbar .brand-tag{font-size:9.5px !important;max-width:200px !important}
+  .topbar .title{font-size:clamp(20px,1.25vw,24px) !important}
+  .topbar .subtitle{letter-spacing:2px !important}
+  .topbar .meeting-mode-pill{max-width:230px !important}
+  .topbar>.controls #meetingChip{width:190px !important}.topbar>.controls #meetingChip b{max-width:122px !important}
+  .topbar>.controls #periodChip{width:116px !important}.topbar>.controls #periodChip b{max-width:56px !important}
+  .topbar>.controls .vis-toggle-btn{display:none !important}
+}
+@media (max-width:980px){
+  .topbar{display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:10px !important;padding:10px 16px !important}
+  .topbar>.brand{flex:1 1 260px !important;min-width:0 !important}
+  .topbar>.title-wrap{display:block !important;flex:1 1 100% !important;text-align:left !important;overflow:hidden !important}
+  .topbar .title{white-space:normal !important;line-height:1.05 !important;font-size:22px !important}
+  .topbar .controls{width:100% !important;display:flex !important;gap:8px !important;flex-wrap:wrap !important}
+  .topbar .project-badge,.topbar>.controls .access-info-btn{display:none !important}
+}
+
+
+
+/* ---------- Brand Panel Function Fix: logo/project editor must not be clipped ---------- */
+.topbar{overflow:visible !important;}
+.topbar>.brand,
+.brand#brandBlock{
+  position:relative !important;
+  overflow:visible !important;
+  cursor:pointer !important;
+  z-index:140 !important;
+}
+.brand#brandBlock>div:not(.logo):not(.brand-panel){
+  min-width:0 !important;
+  overflow:hidden !important;
+}
+.brand#brandBlock .brand-panel{
+  position:absolute !important;
+  left:0 !important;
+  top:calc(100% + 14px) !important;
+  display:none;
+  width:320px !important;
+  max-width:min(320px, calc(100vw - 32px)) !important;
+  z-index:9999 !important;
+  pointer-events:auto !important;
+}
+.brand#brandBlock .brand-panel.open{display:block !important;}
+.brand#brandBlock::after{
+  content:'\f044';
+  font-family:'Font Awesome 6 Free';
+  font-weight:900;
+  position:absolute;
+  right:-6px;
+  bottom:-5px;
+  width:19px;
+  height:19px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  color:#fff;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.22);
+  opacity:.75;
+  pointer-events:none;
+}
+.brand#brandBlock:hover::after{opacity:1;background:rgba(255,255,255,.28)}
+@media (max-width:680px){
+  .brand#brandBlock .brand-panel{left:0 !important;top:calc(100% + 10px) !important;}
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" id="brandBlock" title="Klik untuk atur logo, nama & warna">
+    <div class="logo" id="logoBox"><svg viewBox="0 0 42 32" width="36" height="28"><path d="M2 30 L13 3 L21 17 L18 30 Z" fill="#e11d2a"/><path d="M21 17 L29 3 L40 30 L23 30 Z" fill="#ffffff"/></svg></div>
+    <div><div class="brand-name" id="brandName"></div><div class="brand-tag" id="brandTag"></div></div>
+    <div class="brand-panel" id="brandPanel" onclick="event.stopPropagation()">
+      <div class="bp-h">Branding</div>
+      <label class="bp-up" for="bpLogoInput">
+        <input type="file" id="bpLogoInput" accept="image/*" hidden>
+        <img id="bpPreview" alt="" style="display:none">
+        <span id="bpUpText"><i class="fa-solid fa-image"></i> Pilih file logo…</span>
+      </label>
+      <button class="bp-link" id="bpRemoveLogo" type="button" style="display:none"><i class="fa-solid fa-trash"></i> Hapus logo</button>
+      <label class="bp-lab">Nama perusahaan / Project</label>
+      <input class="bp-input" id="bpCompany" placeholder="Civil Pride Studio">
+      <label class="bp-lab">Tagline (opsional)</label>
+      <input class="bp-input" id="bpTagline" placeholder="Construction Management">
+      <label class="bp-lab">Warna aksen template</label>
+      <div class="bp-accent">
+        <label class="bp-radio"><input type="radio" name="accmode" id="bpAuto" value="auto"> Otomatis dari logo</label>
+        <label class="bp-radio"><input type="radio" name="accmode" id="bpManual" value="manual"> Pilih manual <input type="color" id="bpColor" value="#15347f"></label>
+      </div>
+      <div class="bp-foot">
+        <button class="btn ghost sm" id="bpReset" type="button">Reset</button>
+        <button class="btn primary sm" id="bpClose" type="button">Selesai</button>
+      </div>
+    </div>
+  </div>
+  <div class="title-wrap"><div class="title" id="dashTitle">DASHBOARD PROGRESS PERFORMANCE</div><div class="subtitle"><span id="dashSub">Executive Overview</span><span class="meeting-mode-pill" id="dashMeetingMode">Weekly Meeting · Rapat Mingguan</span><span class="project-badge" id="dashProjectBadge">Project Sarana Olahraga</span></div></div>
+  <div class="controls">
+
+    <div class="chip" id="meetingChip">
+      <i class="fa-solid fa-users-viewfinder"></i><div><span>Mode Meeting</span><b id="ctlMeetingMode">Weekly Meeting</b></div><i class="fa-solid fa-chevron-down"></i>
+      <div class="dd mode-dd" id="meetingDD" onclick="event.stopPropagation()">
+        <div class="dd-h">Pilih mode meeting</div>
+        <div class="pd-item meeting-item" data-mode="weekly"><span class="pd-copy"><b>Weekly Meeting</b><small>Untuk rapat mingguan</small></span><span class="chk"></span></div>
+        <div class="pd-item meeting-item" data-mode="management"><span class="pd-copy"><b>Management Review</b><small>Untuk meeting bulanan</small></span><span class="chk"></span></div>
+      </div>
+    </div>
+    <div class="chip" id="periodChip">
+      <i class="fa-regular fa-calendar"></i><div><span>Periode</span><b id="ctlPeriod"></b></div><i class="fa-solid fa-chevron-down"></i>
+      <div class="dd" id="periodDD" onclick="event.stopPropagation()">
+        <div class="dd-h">Pilih / kelola periode</div>
+        <div id="periodList"></div>
+        <div class="dd-divider"></div>
+        <button class="add-btn" id="togAdd"><i class="fa-solid fa-plus"></i> Tambah periode baru</button>
+        <div id="addForm" style="display:none;margin-top:9px">
+          <div class="grid2">
+            <div class="field"><label>Bulan</label><select id="newMonth"></select></div>
+            <div class="field"><label>Tahun</label><input id="newYear" inputmode="numeric" placeholder="2026"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button class="btn primary sm" id="createPeriod">Buat &amp; edit</button>
+            <button class="btn ghost sm" id="cancelAdd">Batal</button>
+          </div>
+        </div>
+        <div class="dd-divider"></div>
+        <div class="dd-h" style="padding-bottom:4px">Backup data</div>
+        <div class="bk-row">
+          <button class="bk-btn" id="btnExport" type="button"><i class="fa-solid fa-download"></i> Ekspor JSON</button>
+          <button class="bk-btn" id="btnImport" type="button"><i class="fa-solid fa-upload"></i> Impor JSON</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <button class="btn-edit" id="openEdit"><i class="fa-solid fa-sliders"></i> Kelola Data</button>
+    <button class="vis-toggle-btn" id="openVis"><i class="fa-solid fa-eye"></i> Tampilan</button>
+    <div class="upd"><span>Terakhir Update</span><b id="ctlUpd"></b></div>
+  </div>
+
+</header>
+
+<div class="project-footer-dock" id="projectFooterDock">
+  <button class="access-info-btn footer-info-toggle" id="accessInfoToggle" type="button" title="Tampilkan info project dan status data">
+    <i class="fa-solid fa-circle-info"></i><span>Info Project & Status Data</span><i class="fa-solid fa-chevron-up"></i>
+  </button>
+
+  <div class="access-info-panel footer-project-panel" id="accessInfoPanel">
+    <div class="access-info-title">
+      <i class="fa-solid fa-shield-halved"></i>
+      <div><b>Project & Status Data</b><span id="accessUserInfo">Login aktif</span></div>
+    </div>
+    <div class="access-info-actions">
+      <div class="chip info-chip" id="projectChip">
+        <i class="fa-solid fa-folder-tree"></i><div><span>Project Aktif</span><b id="ctlProject">Project</b></div><i class="fa-solid fa-chevron-down"></i>
+        <div class="dd project-dd" id="projectDD" onclick="event.stopPropagation()">
+          <div class="dd-h">Project yang dapat diakses</div>
+          <div id="projectList"></div>
+          <div class="dd-divider"></div>
+          <div class="dd-foot"><i class="fa-solid fa-shield-halved"></i> Akses project dikunci berdasarkan PIC.</div>
+        </div>
+      </div>
+      <div class="chip info-chip" id="onlineStatusChip" title="Status penyimpanan data">
+        <i class="fa-solid fa-cloud"></i><div><span>Status Data</span><b id="ctlOnlineStatus"><i class="online-dot off"></i> Local</b></div>
+      </div>
+      <button class="access-logout-btn" id="accessLogoutBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="access-lock" id="accessLock">
+  <div class="access-card">
+    <div class="access-top">
+      <div class="access-ic"><i class="fa-solid fa-shield-halved"></i></div>
+      <div><div class="access-title">Akses Dashboard Project</div><div class="access-sub">Login PIC/Admin untuk membuka project yang sesuai dan mencegah salah update data.</div></div>
+    </div>
+    <div class="access-field"><label>Email PIC</label><input id="loginEmail" type="email" placeholder="pic@project.local"></div>
+    <div class="access-field"><label>Password</label><input id="loginPassword" type="password" placeholder="Masukkan password"></div>
+    <div class="access-row">
+      <button class="btn primary" id="loginBtn" type="button"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
+      <button class="btn ghost" id="loginAdminDemo" type="button">Demo Admin</button>
+    </div>
+    <div class="access-note">
+      Mode ini sudah siap dihubungkan ke Supabase Auth. Untuk sementara tersedia akses lokal demo agar dashboard tetap bisa diuji sebelum tabel Supabase diaktifkan penuh.
+      <div class="access-demo">
+        <button class="demo-btn" data-demo="admin">Admin</button>
+        <button class="demo-btn" data-demo="sarana">PIC Sarana</button>
+        <button class="demo-btn" data-demo="mnk">PIC MNK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-card">
+    <h3><i class="fa-solid fa-key" style="color:var(--navy-700);margin-right:7px"></i>PIN Edit Project</h3>
+    <p id="pinInfo">Masukkan PIN project sebelum membuka menu Kelola Data.</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+    <div class="pin-actions">
+      <button class="btn ghost" id="pinCancel" type="button">Batal</button>
+      <button class="btn primary" id="pinSubmit" type="button">Lanjut Edit</button>
+    </div>
+  </div>
+</div>
+
+
+<main class="main">
+  <section class="kpi-row" id="kpiRow"></section>
+
+  <section class="charts-row" id="chartsRow" data-count="4">
+    <div class="card" data-card="chart-scurve"><div class="card-h">S-Curve Plan vs Actual <span>(Kumulatif %)</span></div><div class="chart" id="cTrend"></div></div>
+    
+    <div class="card" data-card="chart-manpower">
+      <div class="card-h flex"><span>Man Power Distribution <span>(Kategori Personil)</span></span><button class="det-btn" id="mpDetailBtn" title="Lihat rincian lengkap"><i class="fa-solid fa-layer-group"></i> Rincian</button></div>
+      <div class="chart" id="cManpower"></div>
+    </div>
+    
+    <div class="card" data-card="chart-material">
+      <div class="card-h flex"><span>Top Material List <span>(% Progress Delivery)</span></span><button class="det-btn" id="matDetailBtn" title="Lihat rincian lengkap"><i class="fa-solid fa-layer-group"></i> Rincian</button></div>
+      <div class="toplist" id="cMaterial"></div>
+    </div>
+    
+    <div class="card" data-card="chart-action">
+      <div class="card-h flex"><span>Action Plan Status</span><button class="det-btn" id="actionDetailBtn" title="Lihat rincian action plan"><i class="fa-solid fa-layer-group"></i> Rincian</button></div>
+      <div class="donut-hold"><div class="donut-area" id="cAction"></div><div class="donut-center" id="cActionCenter"></div></div>
+    </div>
+  </section>
+
+
+
+  <section class="area-epc-row" id="areaEpcRow" data-count="1">
+    <div class="card" data-card="area-epc">
+      <div class="card-h flex"><span>Progress Plan vs Aktual Area & EPC <span>(Tenis, Basket, Voli)</span></span><button class="det-btn" id="epcDetailBtn" title="Lihat rincian EPC"><i class="fa-solid fa-diagram-project"></i> Rincian</button></div>
+      <div class="area-epc-wrap">
+        <div class="area-epc-chart" id="cAreaEpc"></div>
+        <div class="area-summary" id="areaEpcSummary"></div>
+      </div>
+      <div class="epc-legend"><span class="epc-leg"><i></i> Plan</span><span class="epc-leg actual"><i></i> Aktual</span><span>Deviasi = Aktual - Plan</span></div>
+      <div class="epc-matrix" id="areaEpcMatrix"></div>
+    </div>
+  </section>
+
+  <section class="summary-row" id="summaryRow" data-count="4">
+    <div class="card" data-card="sum-cash"><div class="card-h flex"><span>Cash Management Summary</span><button class="det-btn btn-inline-detail" id="cashSummaryDetailBtn" title="Lihat rincian cash in, cash out, dan EAC"><i class="fa-solid fa-layer-group"></i> Rincian</button></div><div id="cfBody"></div></div>
+    <div class="card" data-card="sum-mp"><div class="card-h flex"><span>Man Power Detail</span><button class="det-btn btn-inline-detail" id="mpSummaryDetailBtn" title="Lihat rincian man power loading"><i class="fa-solid fa-layer-group"></i> Rincian</button></div><div id="mpBody"></div></div>
+    <div class="card" data-card="sum-mat"><div class="card-h flex"><span>Critical Material Delivery</span><button class="det-btn btn-inline-detail" id="matSummaryDetailBtn" title="Lihat rincian material request"><i class="fa-solid fa-layer-group"></i> Rincian</button></div><div id="matBody"></div></div>
+    <div class="card" data-card="sum-act"><div class="card-h flex"><span>Action Plan Teratas</span><button class="det-btn btn-inline-detail" id="actSummaryDetailBtn" title="Lihat rincian plan aktual Mei-Juni"><i class="fa-solid fa-layer-group"></i> Rincian</button></div><div id="actBody"></div></div>
+  </section>
+</main>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><h3 id="edTitle">Kelola Data</h3><button class="x" id="edClose"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="drawer-tools">
+    <button class="btn danger sm" id="edDelete"><i class="fa-solid fa-trash"></i> Hapus periode</button>
+    <button class="btn ghost sm" id="edExport" type="button"><i class="fa-solid fa-download"></i> Ekspor JSON</button>
+    <button class="btn ghost sm" id="edImport" type="button"><i class="fa-solid fa-upload"></i> Impor JSON</button>
+    <input type="file" id="edImportFile" accept="application/json,.json" hidden>
+  </div>
+  <div class="drawer-body">
+    <div class="sec">
+      <h4><i class="fa-regular fa-calendar"></i> Info Periode</h4>
+      <div class="grid2">
+        <div class="field"><label>Label periode</label><input id="ed_label"></div>
+        <div class="field"><label>Tahun</label><input id="ed_year" inputmode="numeric"></div>
+        <div class="field"><label>Terakhir update</label><input id="ed_update"></div>
+        <div class="field"><label>Week laporan</label><input id="ed_reportWeek" placeholder="cth: Week 44"></div>
+        <div class="field"><label>Bandingkan dgn</label><select id="ed_compare"></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-percent"></i> Progress & Cash Management</h4>
+      <div class="grid2">
+        <div class="field"><label>Progress Plan (%)</label><input id="ed_planPct" inputmode="decimal"></div>
+        <div class="field"><label>Progress Aktual (%)</label><input id="ed_actPct" inputmode="decimal"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Total Cash In (Rp)</label><input id="ed_cashIn" placeholder="cth: 15.000.000.000"></div>
+        <div class="field"><label>Total Dicairkan / Cash Out (Rp)</label><input id="ed_cashOut" placeholder="Input manual presisi"></div>
+        <div class="field"><label>Cost To Go (Rp)</label><input id="ed_costToGo" placeholder="Input estimasi akhir"></div>
+        <div class="field"><label>Plan Cash In Depan (Rp)</label><input id="ed_planJuni" placeholder="Target bulan depan"></div>
+      </div>
+      <div class="hint">Angka dalam Rupiah penuh. Cost To Go dan Cash Out diisi manual untuk menjamin akurasi sesuai request Anda.</div>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-file-invoice-dollar"></i> Cash In Termin Detail</h4>
+      <div class="hint" style="margin-bottom:9px">Rincian termin cash in sampai periode berjalan. Default termin sudah sampai Termin 4 dan mengikuti periode aktif.</div>
+      <div class="editor-table">
+        <div class="editor-table-head cash-term-head"><span>Termin</span><span>Milestone</span><span>Invoice</span><span>Paid Date</span><span>Nilai</span><span>Status</span><span></span></div>
+        <div id="ed_cash_terms"></div>
+      </div>
+      <button class="add-btn" id="addCashTerm"><i class="fa-solid fa-plus"></i> Tambah Termin Cash In</button>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-receipt"></i> Cash Out Bulanan</h4>
+      <div class="hint" style="margin-bottom:9px">Rincian pengeluaran beban berdasarkan bulan: Sipil, Arsitektur, MEP, Procurement, dan Umum/Operasional.</div>
+      <div class="editor-table">
+        <div class="editor-table-head cash-out-head"><span>Bulan</span><span>Sipil</span><span>Arsitektur</span><span>MEP</span><span>Procurement</span><span>Umum</span><span>Total</span><span></span></div>
+        <div id="ed_cash_out_monthly"></div>
+      </div>
+      <button class="add-btn" id="addCashOutMonth"><i class="fa-solid fa-plus"></i> Tambah Cash Out Bulanan</button>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-chart-pie"></i> Cost To Go / EAC Development</h4>
+      <div class="hint" style="margin-bottom:9px">EAC dihitung sebagai Actual Cost/Cash Out + ETC/Cost To Go. Rincian di bawah menjadi breakdown rencana pengembangan estimasi sampai selesai.</div>
+      <div class="editor-table">
+        <div class="editor-table-head eac-head"><span>Komponen</span><span>Nilai</span><span>Status</span><span>Catatan</span><span></span></div>
+        <div id="ed_eac_breakdown"></div>
+      </div>
+      <button class="add-btn" id="addEacItem"><i class="fa-solid fa-plus"></i> Tambah Komponen EAC</button>
+    </div>
+
+
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-diagram-project"></i> Progress Plan & Aktual Area / EPC</h4>
+      <div class="hint" style="margin-bottom:10px">Struktur fixed: Tenis, Basket, dan Voli yang dibagi menjadi Bangunan Voli, Jalan Akses, serta Modifikasi Area Parkiran DW. Setiap work package memiliki EPC: Persiapan, Engineering, Procurement, Construction.</div>
+      <div class="epc-edit-wrap" id="ed_areaEpc"></div>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-users"></i> Man Power</h4>
+      <div class="grid4">
+        <div class="field"><label>Sipil</label><input id="ed_mpSipil" inputmode="numeric"></div>
+        <div class="field"><label>Arsitektur</label><input id="ed_mpArsitek" inputmode="numeric"></div>
+        <div class="field"><label>MEP</label><input id="ed_mpMep" inputmode="numeric"></div>
+        <div class="field"><label>Lainnya</label><input id="ed_mpLain" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-helmet-safety"></i> Man Power Loading Detail</h4>
+      <div class="hint" style="margin-bottom:9px">Rincian ini tampil pada panel detail: tanggal loading, vendor/subkon, kategori, serta jumlah Sipil, Arsitek, dan MEP.</div>
+      <div class="editor-table">
+        <div class="editor-table-head mp-load-head"><span>Tanggal</span><span>Vendor/Subkon</span><span>Kategori</span><span>Sipil</span><span>Arsitek</span><span>MEP</span><span></span></div>
+        <div id="ed_mp_loadings"></div>
+      </div>
+      <button class="add-btn" id="addMpLoading"><i class="fa-solid fa-plus"></i> Tambah Man Power Loading</button>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-chart-line"></i> S-Curve (Plan vs Actual %)</h4>
+      <div class="trend-tbl-wrap">
+        <table class="trend-tbl">
+          <thead><tr><th>#</th><th>Bulan</th><th>Plan (%)</th><th>Actual (%)</th><th></th></tr></thead>
+          <tbody id="ed_trend_rows"></tbody>
+        </table>
+      </div>
+      <button class="add-btn" id="addTrendRow"><i class="fa-solid fa-plus"></i> Tambah bulan</button>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-boxes-stacked"></i> Material List</h4>
+      <div id="ed_mat"></div>
+      <button class="add-btn" id="addMat"><i class="fa-solid fa-plus"></i> Tambah Material</button>
+      <div class="hint">Format: Nama | Aktual | Target | Satuan (cth: Zak, Ton, m2)</div>
+      <div class="dd-divider"></div>
+      <h4 style="margin-top:12px"><i class="fa-solid fa-file-invoice-dollar"></i> Critical Material Request Detail</h4>
+      <div class="hint" style="margin-bottom:9px">Rincian material yang sudah masuk material request dan mengikuti periode aktif.</div>
+      <div class="editor-table">
+        <div class="editor-table-head mat-req-head"><span>No MR</span><span>PO Request</span><span>Deskripsi Item</span><span>Qty PO</span><span>Unit</span><span>ETA</span><span>Harga Satuan</span><span></span></div>
+        <div id="ed_mat_req"></div>
+      </div>
+      <button class="add-btn" id="addMatReq"><i class="fa-solid fa-plus"></i> Tambah Material Request</button>
+    </div>
+
+    <div class="sec">
+      <h4><i class="fa-solid fa-list-check"></i> Action Plan</h4>
+      <div class="hint" style="margin-bottom:9px">Rincian Action Plan Teratas: progres plan & aktual Mei, serta plan Juni.</div>
+      <div class="editor-table">
+        <div class="editor-table-head act-plan-head"><span>Task</span><span>Status</span><span>Plan Mei</span><span>Aktual Mei</span><span>Plan Juni</span><span></span></div>
+        <div id="ed_act"></div>
+      </div>
+      <button class="add-btn" id="addAct"><i class="fa-solid fa-plus"></i> Tambah Action Plan</button>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn ghost" id="edCancel">Batal</button>
+    <button class="btn primary" id="edSave"><i class="fa-solid fa-check"></i> Simpan perubahan</button>
+  </div>
+</aside>
+
+<div class="mask" id="detailMask"></div>
+<aside class="drawer" id="detailDrawer">
+  <div class="drawer-h">
+    <div><h3 id="detailTitle">Rincian</h3><div class="sub" id="detailSub"></div></div>
+    <button class="x" id="detailClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="drawer-body">
+    <div class="det-stats" id="detailStats"></div>
+    <div class="det-toolbar">
+      <span class="lbl">Urutkan</span>
+      <button class="det-sort active" data-s="value" onclick="setDetailSort('value')">Nilai tertinggi</button>
+      <button class="det-sort" data-s="name" onclick="setDetailSort('name')">Nama A–Z</button>
+    </div>
+    <div class="det-list" id="detailBody"></div>
+  </div>
+</aside>
+
+<div class="mask" id="visMask"></div>
+<aside class="vis-panel" id="visPanel">
+  <div class="vis-panel-h">
+    <h3><i class="fa-solid fa-eye" style="color:var(--navy-700);margin-right:7px"></i>Atur Tampilan</h3>
+    <button class="x" id="visClose" style="border:0;background:#eef1f7;width:34px;height:34px;border-radius:9px;cursor:pointer"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="vis-panel-body" id="visPanelBody"></div>
+  <div class="vis-panel-foot">
+    <button class="btn ghost" onclick="document.querySelectorAll('input[data-card-vis]').forEach(el=>el.checked=true)"><i class="fa-solid fa-eye"></i> Tampilkan Semua</button>
+    <button class="btn primary sm" id="visApply"><i class="fa-solid fa-check"></i> Terapkan</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+const CONFIG = { company:"Civil Pride Studio", tagline:"Construction Management - Rusun Paspampres", title:"DASHBOARD PROGRESS PERFORMANCE" };
+const DEFAULT_BRAND = {logo:null, company:null, tagline:null, accentMode:'auto', accent:null};
+const MONTHS_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const PALETTE = ['#15347f','#2f6fed','#f59e0b','#0ea5a3','#e11d2a','#7c3aed'];
+const STATUS_ACT = { 'Selesai':'#16a34a', 'Proses':'#2f6fed', 'Tertunda':'#e11d2a' };
+const MEETING_MODES = {
+  weekly:{label:'Weekly Meeting', note:'Rapat Mingguan'},
+  management:{label:'Management Review', note:'Meeting Bulanan'}
+};
+const EPC_PHASES = ['Persiapan','Engineering','Procurement','Construction'];
+const AREA_COLORS = { 'Tenis':'#15347f', 'Basket':'#2f6fed', 'Voli':'#0ea5a3' };
+const SKEY = 'progDashboard.v2';
+
+
+/* =========================================================
+   ONLINE DEVELOPMENT LAYER — GitHub Pages + Supabase
+   - Default DISABLED agar data final dan fungsi lokal tetap aman.
+   - Untuk go-online: isi SUPABASE_URL, SUPABASE_ANON_KEY, PROJECT_ID,
+     lalu ubah enabled menjadi true.
+   - Data dummy hanya menjadi seed/template awal. Setelah online aktif,
+     data utama dibaca dan disimpan ke Supabase per project_id.
+   ========================================================= */
+const ONLINE_CONFIG = {
+  enabled: false,
+  supabaseUrl: 'PASTE_SUPABASE_PROJECT_URL_HERE',
+  anonKey: 'PASTE_SUPABASE_ANON_OR_PUBLISHABLE_KEY_HERE',
+  projectId: 'sarana-olahraga',
+  projectName: 'Project Sarana Olahraga',
+  tables: {
+    dashboardState: 'dashboard_states',
+    auditLogs: 'audit_logs',
+    backupSnapshots: 'backup_snapshots'
+  }
+};
+function defaultOnlineMeta(){
+  return {
+    projectId: ONLINE_CONFIG.projectId,
+    projectName: ONLINE_CONFIG.projectName,
+    dataMode: ONLINE_CONFIG.enabled ? 'online-ready' : 'local',
+    lastOnlineSync: null
+  };
+}
+function statePayload(){
+  return {
+    periods: state.periods,
+    active: state.active,
+    ui: state.ui || {},
+    brand: state.brand || {},
+    onlineMeta: Object.assign(defaultOnlineMeta(), state.onlineMeta || {})
+  };
+}
+
+
+/* =========================================================
+   ACCESS READY LAYER — Login PIC, Project Selector & PIN Edit
+   - Aman untuk mode lokal dan siap dikoneksikan ke Supabase Auth.
+   - Data lokal dipisah per project_id agar tidak saling menimpa.
+   - PIN menjadi lapisan pengaman sebelum Kelola Data / Simpan Perubahan.
+   ========================================================= */
+const ACCESS_CONFIG = {
+  enabled: true,
+  requirePinOnEdit: true,
+  sessionKey: 'progDashboard.accessSession.v1',
+  pinMemoryMs: 12 * 60 * 60 * 1000,
+  projects: [
+    {id:'sarana-olahraga', code:'SARANA', name:'Project Sarana Olahraga', pin:'1122', accent:'#15347f'},
+    {id:'booster-mnk', code:'MNK', name:'Pembangunan Pabrik Booster MNK', pin:'2233', accent:'#0e7490'}
+  ],
+  users: [
+    {email:'admin@dashboard.local', password:'admin123', name:'Admin / Owner', role:'admin', projects:['*']},
+    {email:'pic.sarana@dashboard.local', password:'sarana123', name:'PIC Sarana Olahraga', role:'editor', projects:['sarana-olahraga']},
+    {email:'pic.mnk@dashboard.local', password:'mnk123', name:'PIC Booster MNK', role:'editor', projects:['booster-mnk']}
+  ]
+};
+let accessSession = {user:null, projectId:ONLINE_CONFIG.projectId, editUnlocked:false, pinUnlocks:{}, lastLoginAt:null};
+function accessProjectById(id){return ACCESS_CONFIG.projects.find(p=>p.id===id)||ACCESS_CONFIG.projects[0];}
+function accessUserCanProject(user,projectId){return !!(user && (user.projects||[]).some(p=>p==='*'||p===projectId));}
+function accessAllowedProjects(){
+  const u=accessSession.user;
+  if(!u) return [];
+  if((u.projects||[]).includes('*')) return ACCESS_CONFIG.projects;
+  return ACCESS_CONFIG.projects.filter(p=>(u.projects||[]).includes(p.id));
+}
+function accessSaveSession(){
+  try{
+    accessSession.lastSeenAt=Date.now();
+    localStorage.setItem(ACCESS_CONFIG.sessionKey,JSON.stringify(accessSession));
+    sessionStorage.setItem(ACCESS_CONFIG.sessionKey,JSON.stringify(accessSession));
+  }catch(e){}
+}
+function accessLoadSession(){
+  try{return JSON.parse(localStorage.getItem(ACCESS_CONFIG.sessionKey)||sessionStorage.getItem(ACCESS_CONFIG.sessionKey)||'null');}
+  catch(e){return null;}
+}
+function currentProjectId(){return (accessSession && accessSession.projectId) || ONLINE_CONFIG.projectId || 'sarana-olahraga';}
+function currentProject(){return accessProjectById(currentProjectId());}
+function currentStorageKey(){return `${SKEY}.${currentProjectId()}`;}
+function accessIsProjectUnlocked(projectId){
+  const ts=(accessSession.pinUnlocks||{})[projectId]||0;
+  return !!ts && (Date.now()-ts) < ACCESS_CONFIG.pinMemoryMs;
+}
+function accessApplyProject(projectId){
+  const p=accessProjectById(projectId);
+  if(!accessSession.pinUnlocks) accessSession.pinUnlocks={};
+  accessSession.projectId=p.id;
+  accessSession.editUnlocked=accessIsProjectUnlocked(p.id);
+  ONLINE_CONFIG.projectId=p.id;
+  ONLINE_CONFIG.projectName=p.name;
+  accessSaveSession();
+}
+function accessInitBeforeState(){
+  const saved=accessLoadSession();
+  if(saved && saved.user && saved.projectId){
+    const u=ACCESS_CONFIG.users.find(x=>x.email===saved.user.email) || saved.user;
+    accessSession={
+      user:{email:u.email,name:u.name,role:u.role,projects:u.projects},
+      projectId:saved.projectId,
+      editUnlocked:!!saved.editUnlocked,
+      pinUnlocks:saved.pinUnlocks||{},
+      lastLoginAt:saved.lastLoginAt||Date.now(),
+      lastSeenAt:saved.lastSeenAt||Date.now()
+    };
+    const allowed=accessUserCanProject(accessSession.user,saved.projectId);
+    accessApplyProject(allowed?saved.projectId:accessAllowedProjects()[0]?.id || ONLINE_CONFIG.projectId);
+  }else{
+    accessSession={user:null,projectId:ONLINE_CONFIG.projectId,editUnlocked:false,pinUnlocks:{},lastLoginAt:null};
+    accessApplyProject(ONLINE_CONFIG.projectId);
+  }
+}
+function accessStatusText(){
+  if(OnlineSync.isConfigured()) return '<i class="online-dot on"></i> Supabase';
+  if(ONLINE_CONFIG.enabled) return '<i class="online-dot"></i> Ready';
+  return '<i class="online-dot off"></i> Local';
+}
+function accessUpdateUI(){
+  const p=currentProject(), u=accessSession.user;
+  if($('ctlProject')) $('ctlProject').textContent=p.code || p.name;
+  if($('dashProjectBadge')) $('dashProjectBadge').textContent=p.name;
+  if($('ctlOnlineStatus')) $('ctlOnlineStatus').innerHTML=accessStatusText();
+  if($('accessUserInfo')) $('accessUserInfo').textContent = u ? `${u.name} · ${u.role} · ${p.name}` : 'Belum login';
+  if($('projectList')){
+    const allowed=accessAllowedProjects();
+    $('projectList').innerHTML=allowed.length?allowed.map(pr=>{
+      const active=pr.id===currentProjectId();
+      return `<div class="pd-item project-item ${active?'active':''}" data-project-id="${pr.id}"><span class="proj-copy"><b>${esc(pr.name)}</b><small>${esc(pr.code)} · ${u?esc(u.role):'locked'} access</small></span><span class="chk">${active?'<i class="fa-solid fa-check"></i>':''}</span></div>`;
+    }).join(''):'<div class="dd-foot">Belum ada project yang diberikan ke user ini.</div>';
+    $('projectList').querySelectorAll('.project-item').forEach(el=>el.onclick=()=>accessSwitchProject(el.dataset.projectId));
+  }
+  const locked=ACCESS_CONFIG.enabled && !u;
+  document.body.classList.toggle('access-blocked',locked);
+  if($('accessLock')) $('accessLock').classList.toggle('open',locked);
+  if($('onlineStatusChip')) $('onlineStatusChip').title = u ? `Login: ${u.name} (${u.role})` : 'Belum login';
+}
+function accessCanEdit(){
+  const u=accessSession.user;
+  if(!u) return false;
+  return ['admin','editor'].includes(u.role) && accessUserCanProject(u,currentProjectId());
+}
+function accessLoginLocal(email,password){
+  const u=ACCESS_CONFIG.users.find(x=>x.email.toLowerCase()===String(email||'').toLowerCase() && x.password===password);
+  if(!u) return false;
+  accessSession.user={email:u.email,name:u.name,role:u.role,projects:u.projects};
+  accessSession.lastLoginAt=Date.now();
+  accessSession.pinUnlocks=accessSession.pinUnlocks||{};
+  const first=accessAllowedProjects()[0] || ACCESS_CONFIG.projects[0];
+  accessApplyProject(first.id);
+  return true;
+}
+async function accessLogin(){
+  const email=$('loginEmail').value.trim(), pass=$('loginPassword').value;
+  if(!email||!pass){toast('Isi email dan password');return;}
+  // Saat Supabase Auth sudah aktif, bagian ini bisa dipakai langsung.
+  if(OnlineSync.isConfigured()){
+    try{
+      const c=OnlineSync.client();
+      const {data,error}=await c.auth.signInWithPassword({email,password:pass});
+      if(error) throw error;
+      const u=data.user;
+      // Fallback: jika tabel project_members belum dipakai, map ke role lokal berdasarkan email.
+      const local=ACCESS_CONFIG.users.find(x=>x.email.toLowerCase()===email.toLowerCase());
+      accessSession.user=local?{email:local.email,name:local.name,role:local.role,projects:local.projects}:{email:u.email,name:u.email,role:'viewer',projects:['sarana-olahraga']};
+      accessSession.lastLoginAt=Date.now();
+      accessSession.pinUnlocks=accessSession.pinUnlocks||{};
+      const first=accessAllowedProjects()[0] || ACCESS_CONFIG.projects[0];
+      accessApplyProject(first.id);
+      await accessReloadProject({online:true});
+      toast('Login Supabase berhasil');
+      return;
+    }catch(e){console.warn(e); toast('Login Supabase gagal, cek email/password'); return;}
+  }
+  if(accessLoginLocal(email,pass)){await accessReloadProject(); toast('Login berhasil');}
+  else toast('Email/password tidak sesuai');
+}
+async function accessReloadProject(opts={}){
+  initState();
+  accessUpdateUI();
+  await OnlineSync.loadInitial();
+  renderAll();
+  syncBrandPanel();
+}
+async function accessSwitchProject(projectId){
+  if(!accessSession.user){toast('Login dulu untuk memilih project');return;}
+  if(!accessUserCanProject(accessSession.user,projectId)){toast('Project tidak tersedia untuk PIC ini');return;}
+  Store.save({reason:'switch_project_autosave',section:'access',silent:true});
+  accessApplyProject(projectId);
+  $('projectDD').classList.remove('open');
+  await accessReloadProject();
+  toast('Project aktif: '+currentProject().name);
+}
+function accessLogout(){
+  accessSession={user:null,projectId:ONLINE_CONFIG.projectId,editUnlocked:false,pinUnlocks:{},lastLoginAt:null};
+  try{localStorage.removeItem(ACCESS_CONFIG.sessionKey);sessionStorage.removeItem(ACCESS_CONFIG.sessionKey);}catch(e){}
+  if($('accessInfoPanel')) $('accessInfoPanel').classList.remove('open');
+  if($('accessInfoToggle')) $('accessInfoToggle').classList.remove('open');
+  accessUpdateUI();
+}
+function requestProjectPin(){
+  if(!ACCESS_CONFIG.requirePinOnEdit) return Promise.resolve(true);
+  if(accessSession.editUnlocked) return Promise.resolve(true);
+  const pr=currentProject();
+  return new Promise(resolve=>{
+    const ov=$('pinOverlay'), input=$('pinInput');
+    $('pinInfo').textContent=`Anda akan mengedit ${pr.name}. Masukkan PIN project untuk melanjutkan.`;
+    input.value=''; ov.classList.add('open'); setTimeout(()=>input.focus(),80);
+    const close=(ok)=>{ov.classList.remove('open'); cleanup(); resolve(ok);};
+    const submit=()=>{
+      if(input.value===pr.pin){accessSession.pinUnlocks=accessSession.pinUnlocks||{};accessSession.pinUnlocks[pr.id]=Date.now();accessSession.editUnlocked=true; accessSaveSession(); close(true);}
+      else{toast('PIN project salah'); input.value=''; input.focus();}
+    };
+    const cancel=()=>close(false);
+    const key=e=>{if(e.key==='Enter')submit(); if(e.key==='Escape')cancel();};
+    const cleanup=()=>{ $('pinSubmit').removeEventListener('click',submit); $('pinCancel').removeEventListener('click',cancel); input.removeEventListener('keydown',key); };
+    $('pinSubmit').addEventListener('click',submit); $('pinCancel').addEventListener('click',cancel); input.addEventListener('keydown',key);
+  });
+}
+async function guardedOpenEditor(){
+  if(!accessCanEdit()){toast('Akses edit ditolak untuk project ini');return;}
+  accessSession.editUnlocked=accessIsProjectUnlocked(currentProjectId());
+  const ok=await requestProjectPin();
+  if(ok) openEditor();
+}
+function guardedSaveEditor(){
+  if(!accessCanEdit()){toast('Akses simpan ditolak');return;}
+  accessSession.editUnlocked=accessIsProjectUnlocked(currentProjectId());
+  if(ACCESS_CONFIG.requirePinOnEdit && !accessSession.editUnlocked){toast('Masukkan PIN project sebelum simpan');return;}
+  saveEditor();
+}
+function accessBindEvents(){
+  if($('loginBtn')) $('loginBtn').onclick=accessLogin;
+  if($('loginAdminDemo')) $('loginAdminDemo').onclick=()=>{accessLoginLocal('admin@dashboard.local','admin123');accessReloadProject();};
+  document.querySelectorAll('.demo-btn').forEach(btn=>btn.onclick=()=>{
+    const map={admin:['admin@dashboard.local','admin123'],sarana:['pic.sarana@dashboard.local','sarana123'],mnk:['pic.mnk@dashboard.local','mnk123']};
+    const v=map[btn.dataset.demo]; if(!v)return; $('loginEmail').value=v[0]; $('loginPassword').value=v[1]; accessLogin();
+  });
+  if($('accessInfoToggle')) $('accessInfoToggle').onclick=e=>{
+    e.stopPropagation();
+    const open=!$('accessInfoPanel').classList.contains('open');
+    $('accessInfoPanel').classList.toggle('open',open);
+    $('accessInfoToggle').classList.toggle('open',open);
+  };
+  if($('accessLogoutBtn')) $('accessLogoutBtn').onclick=()=>{ if(confirm('Logout dari dashboard?')) accessLogout(); };
+  if($('projectChip')) $('projectChip').onclick=e=>{if(!e.target.closest('.dd'))$('projectDD').classList.toggle('open');};
+  document.addEventListener('click',e=>{ if(!e.target.closest('#projectChip') && $('projectDD')) $('projectDD').classList.remove('open'); });
+}
+
+function seedPeriods(){
+  return {
+    "2026-05": {
+      label: "Mei 2026", year: "2026", lastUpdate: "31/05/2026 18:00", compareTo: null, reportWeek: "Week 44",
+      planPct: 45.50, actualPct: 42.10,
+      cashIn: 15200000000, cashOut: 12800000000, costToGo: 8500000000, planJuni: 4500000000,
+      cashTerms: defaultCashTerms(15200000000),
+      cashOutMonthly: defaultCashOutMonthly(12800000000),
+      eacBreakdown: defaultEacBreakdown(8500000000),
+      manpower: { sipil: 25, arsitek: 15, mep: 10, lain: 5 },
+      manpowerLoading: defaultManpowerLoading(),
+      sCurve: {
+        months: ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],
+        plan: [5, 12, 22, 35, 45.5, 60, 75, 85, 92, 98, 100, 100],
+        actual: [4, 11, 20, 31, 42.1, null, null, null, null, null, null, null]
+      },
+      areaEpc: defaultAreaEpc(),
+      materials: [
+        {name: "Semen", unit:"Zak", target: 10000, actual: 4500},
+        {name: "Besi Beton", unit:"Ton", target: 500, actual: 210},
+        {name: "Granite (Lantai)", unit:"m2", target: 2000, actual: 800},
+        {name: "Cat Dinding", unit:"Pail", target: 500, actual: 150}
+      ],
+      materialRequests: defaultMaterialRequests(),
+      actions: [
+        {task: "Pengecoran Lapangan Basket", status: "Proses", meiPlan: 80, meiActual: 72, juniPlan: 100},
+        {task: "Instalasi Pipa Air Bersih (MEP)", status: "Proses", meiPlan: 65, meiActual: 58, juniPlan: 82},
+        {task: "Galian Pondasi Tennis", status: "Selesai", meiPlan: 100, meiActual: 100, juniPlan: 100},
+        {task: "Pengadaan Tiang Lampu", status: "Tertunda", meiPlan: 45, meiActual: 30, juniPlan: 70}
+      ]
+    }
+  };
+}
+
+
+function defaultCashTerms(total=15200000000){
+  const amounts=[0.25,0.26,0.24,0.25].map(p=>Math.round(total*p));
+  amounts[3]=Math.max(0,total-amounts.slice(0,3).reduce((s,v)=>s+v,0));
+  return [
+    {term:'Termin 1', milestone:'Uang muka / mobilisasi awal', invoiceDate:'2026-02-10', paidDate:'2026-02-20', amount:amounts[0], status:'Paid'},
+    {term:'Termin 2', milestone:'Progress struktur dan pekerjaan awal', invoiceDate:'2026-03-15', paidDate:'2026-03-25', amount:amounts[1], status:'Paid'},
+    {term:'Termin 3', milestone:'Progress area olahraga dan procurement', invoiceDate:'2026-04-16', paidDate:'2026-04-26', amount:amounts[2], status:'Paid'},
+    {term:'Termin 4', milestone:'Progress kumulatif s/d Mei', invoiceDate:'2026-05-20', paidDate:'2026-05-30', amount:amounts[3], status:'Paid'}
+  ];
+}
+function defaultCashOutMonthly(total=12800000000){
+  const pct=[0.12,0.16,0.20,0.24,0.28], vals=pct.map(p=>Math.round(total*p));
+  vals[4]=Math.max(0,total-vals.slice(0,4).reduce((s,v)=>s+v,0));
+  const months=['Januari','Februari','Maret','April','Mei'];
+  return months.map((month,i)=>{
+    const t=vals[i];
+    return {month, sipil:Math.round(t*0.34), arsitektur:Math.round(t*0.16), mep:Math.round(t*0.18), procurement:Math.round(t*0.24), umum:Math.round(t*0.08)};
+  });
+}
+function defaultEacBreakdown(total=8500000000){
+  const pct=[0.32,0.38,0.16,0.14], vals=pct.map(p=>Math.round(total*p));
+  vals[3]=Math.max(0,total-vals.slice(0,3).reduce((s,v)=>s+v,0));
+  return [
+    {component:'Sisa pekerjaan Procurement', value:vals[0], status:'Review', note:'Validasi MR, PO outstanding, dan lead time material kritis.'},
+    {component:'Sisa pekerjaan Construction', value:vals[1], status:'Open', note:'Update volume sisa per area Tenis, Basket, dan Voli.'},
+    {component:'Sisa pekerjaan MEP', value:vals[2], status:'Open', note:'Perlu sinkronisasi dengan schedule instalasi dan testing.'},
+    {component:'Risk & contingency reserve', value:vals[3], status:'Planned', note:'Cadangan risiko perubahan desain, eskalasi harga, dan percepatan pekerjaan.'}
+  ];
+}
+function ensureCashDetails(p){
+  if(!p.cashTerms || !Array.isArray(p.cashTerms) || !p.cashTerms.length) p.cashTerms=defaultCashTerms(parseInputRp(p.cashIn)||0);
+  p.cashTerms=p.cashTerms.map((x,i)=>({
+    term:x.term||`Termin ${i+1}`, milestone:x.milestone||x.description||'', invoiceDate:x.invoiceDate||x.requestDate||'', paidDate:x.paidDate||x.paymentDate||'',
+    amount:parseInputRp(x.amount||0), status:x.status||'Paid'
+  }));
+  if(!p.cashOutMonthly || !Array.isArray(p.cashOutMonthly) || !p.cashOutMonthly.length) p.cashOutMonthly=defaultCashOutMonthly(parseInputRp(p.cashOut)||0);
+  p.cashOutMonthly=p.cashOutMonthly.map(x=>({
+    month:x.month||'', sipil:parseInputRp(x.sipil||0), arsitektur:parseInputRp(x.arsitektur||x.arsitek||0),
+    mep:parseInputRp(x.mep||0), procurement:parseInputRp(x.procurement||0), umum:parseInputRp(x.umum||x.operasional||0)
+  }));
+  if(!p.eacBreakdown || !Array.isArray(p.eacBreakdown) || !p.eacBreakdown.length) p.eacBreakdown=defaultEacBreakdown(parseInputRp(p.costToGo)||0);
+  p.eacBreakdown=p.eacBreakdown.map(x=>({component:x.component||'', value:parseInputRp(x.value||0), status:x.status||'Open', note:x.note||''}));
+  return p;
+}
+function cashOutTotalRow(x){return parseInputRp(x.sipil)+parseInputRp(x.arsitektur)+parseInputRp(x.mep)+parseInputRp(x.procurement)+parseInputRp(x.umum);}
+function eacTotal(p){return parseInputRp(p.cashOut)+parseInputRp(p.costToGo);}
+
+function defaultManpowerLoading(){
+  return [
+    {date:'2026-05-04', vendor:'Subkon Sipil Struktur', category:'Struktur Lapangan', sipil:14, arsitek:2, mep:1},
+    {date:'2026-05-10', vendor:'Subkon Arsitektur Finishing', category:'Finishing Area', sipil:6, arsitek:9, mep:2},
+    {date:'2026-05-17', vendor:'Subkon MEP Utilitas', category:'Instalasi MEP', sipil:4, arsitek:2, mep:7},
+    {date:'2026-05-24', vendor:'Tim Internal Lapangan', category:'Support & Koordinasi', sipil:1, arsitek:2, mep:0}
+  ];
+}
+function defaultMaterialRequests(){
+  return [
+    {noMR:'MR-CP-0526-001', requestDate:'2026-05-03', description:'Semen Portland Type I', qtyPo:2500, unit:'Zak', eta:'2026-05-12', unitPrice:65000},
+    {noMR:'MR-CP-0526-002', requestDate:'2026-05-06', description:'Besi Beton D13 dan D16', qtyPo:120, unit:'Ton', eta:'2026-05-18', unitPrice:12500000},
+    {noMR:'MR-CP-0526-003', requestDate:'2026-05-12', description:'Granite lantai area fasilitas', qtyPo:600, unit:'m2', eta:'2026-05-25', unitPrice:185000},
+    {noMR:'MR-CP-0526-004', requestDate:'2026-05-20', description:'Cat dinding eksterior dan primer', qtyPo:120, unit:'Pail', eta:'2026-06-03', unitPrice:540000}
+  ];
+}
+function ensureManpowerLoading(p){
+  if(!p.manpowerLoading || !Array.isArray(p.manpowerLoading) || !p.manpowerLoading.length) p.manpowerLoading=defaultManpowerLoading();
+  p.manpowerLoading=p.manpowerLoading.map(x=>({
+    date:x.date||'', vendor:x.vendor||x.subkon||'', category:x.category||x.kategori||'',
+    sipil:parseInt(x.sipil)||0, arsitek:parseInt(x.arsitek)||0, mep:parseInt(x.mep)||0
+  }));
+  return p.manpowerLoading;
+}
+function ensureMaterialRequests(p){
+  if(!p.materialRequests || !Array.isArray(p.materialRequests) || !p.materialRequests.length){
+    p.materialRequests=(p.materials||[]).map((m,i)=>({
+      noMR:`MR-AUTO-${String(i+1).padStart(3,'0')}`, requestDate:'', description:m.name||'', qtyPo:m.actual||0, unit:m.unit||'', eta:'', unitPrice:0
+    }));
+    if(!p.materialRequests.length) p.materialRequests=defaultMaterialRequests();
+  }
+  p.materialRequests=p.materialRequests.map(x=>({
+    noMR:x.noMR||x.mr||'', requestDate:x.requestDate||x.poRequestDate||'', description:x.description||x.item||x.name||'',
+    qtyPo:toNum(x.qtyPo||x.quantityPo||x.qty||0), unit:x.unit||'', eta:x.eta||'', unitPrice:parseInputRp(x.unitPrice||x.hargaSatuan||0)
+  }));
+  return p.materialRequests;
+}
+function ensureActions(p){
+  if(!p.actions || !Array.isArray(p.actions) || !p.actions.length) p.actions=[];
+  p.actions=p.actions.map((a,i)=>({
+    task:a.task||'', status:a.status||'Proses',
+    meiPlan:toNum(a.meiPlan ?? a.planMei ?? (i===0?80:60)),
+    meiActual:toNum(a.meiActual ?? a.actualMei ?? (a.status==='Selesai'?100:50)),
+    juniPlan:toNum(a.juniPlan ?? a.planJuni ?? (a.status==='Selesai'?100:75))
+  }));
+  return p.actions;
+}
+function formatDateID(v){
+  if(!v) return '-';
+  const d=new Date(v+'T00:00:00');
+  return isNaN(d)?esc(v):d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function defaultAreaEpc(){
+  const mk=(area,scope,vals)=>({area,scope,epc:Object.fromEntries(EPC_PHASES.map((ph,i)=>[ph,{plan:vals[i][0],actual:vals[i][1]}]))});
+  return [
+    mk('Tenis','Area Tenis', [[100,100],[95,92],[75,70],[35,28]]),
+    mk('Basket','Area Basket', [[100,100],[90,88],[80,72],[40,35]]),
+    mk('Voli','Bangunan Voli', [[100,100],[85,78],[65,58],[30,24]]),
+    mk('Voli','Jalan Akses', [[95,90],[70,65],[45,40],[20,12]]),
+    mk('Voli','Modifikasi Area Parkiran DW', [[85,80],[60,52],[35,28],[15,8]])
+  ];
+}
+function ensureAreaEpc(p){
+  if(!p.areaEpc || !Array.isArray(p.areaEpc) || !p.areaEpc.length) p.areaEpc=defaultAreaEpc();
+  p.areaEpc.forEach(w=>{
+    w.area=w.area||'Area'; w.scope=w.scope||w.area; w.epc=w.epc||{};
+    EPC_PHASES.forEach(ph=>{ if(!w.epc[ph]) w.epc[ph]={plan:0,actual:0}; w.epc[ph].plan=toNum(w.epc[ph].plan); w.epc[ph].actual=toNum(w.epc[ph].actual); });
+  });
+  return p.areaEpc;
+}
+function avg(nums){ const a=nums.filter(v=>v!=null&&!isNaN(v)); return a.length?a.reduce((s,v)=>s+Number(v),0)/a.length:0; }
+function wpPlan(w){ return avg(EPC_PHASES.map(ph=>w.epc[ph].plan)); }
+function wpActual(w){ return avg(EPC_PHASES.map(ph=>w.epc[ph].actual)); }
+function areaGroupStats(p){
+  const groups={}; ensureAreaEpc(p).forEach(w=>{ (groups[w.area]||(groups[w.area]=[])).push(w); });
+  return Object.keys(groups).map(area=>{
+    const list=groups[area], plan=avg(list.map(wpPlan)), actual=avg(list.map(wpActual));
+    return {area, list, plan, actual, dev:actual-plan, color:AREA_COLORS[area]||PALETTE[0]};
+  });
+}
+
+
+const OnlineSync = {
+  _client:null,
+  _timer:null,
+  _lastError:null,
+  isConfigured(){
+    return !!(ONLINE_CONFIG.enabled && ONLINE_CONFIG.supabaseUrl && ONLINE_CONFIG.anonKey &&
+      !ONLINE_CONFIG.supabaseUrl.includes('PASTE_') && !ONLINE_CONFIG.anonKey.includes('PASTE_') &&
+      window.supabase && window.supabase.createClient);
+  },
+  client(){
+    if(!this.isConfigured()) return null;
+    if(!this._client) this._client = window.supabase.createClient(ONLINE_CONFIG.supabaseUrl, ONLINE_CONFIG.anonKey);
+    return this._client;
+  },
+  async user(){
+    const c=this.client(); if(!c) return null;
+    try{ const {data}=await c.auth.getUser(); return data && data.user ? data.user : null; }catch(e){ return null; }
+  },
+  async loadInitial(){
+    const c=this.client();
+    if(!c) return false;
+    try{
+      const {data,error}=await c.from(ONLINE_CONFIG.tables.dashboardState)
+        .select('project_id,payload,updated_at,updated_by')
+        .eq('project_id', ONLINE_CONFIG.projectId)
+        .maybeSingle();
+      if(error) throw error;
+      if(data && data.payload && data.payload.periods){
+        const p=data.payload;
+        const act=(p.active && p.periods[p.active]) ? p.active : Object.keys(p.periods).sort().pop();
+        state={
+          periods:p.periods,
+          active:act,
+          ui:p.ui||{},
+          brand:normalizeBrand(p.brand),
+          onlineMeta:Object.assign(defaultOnlineMeta(), p.onlineMeta||{}, {dataMode:'online',lastOnlineSync:data.updated_at||new Date().toISOString()})
+        };
+        try{localStorage.setItem(currentStorageKey(),JSON.stringify(statePayload()));}catch(e){}
+        toast('Data online Supabase dimuat');
+        return true;
+      }
+      // Jika belum ada row untuk project ini, upload data lokal/final sebagai seed awal.
+      await this.flush({reason:'initial_seed',section:'project_seed',audit:true,backup:false,silent:true});
+      toast('Project online dibuat dari data final');
+      return false;
+    }catch(e){
+      this._lastError=e;
+      console.warn('Online load failed:',e);
+      toast('Mode lokal aktif — Supabase belum tersambung');
+      return false;
+    }
+  },
+  save(opts={}){
+    const c=this.client();
+    if(!c) return Promise.resolve(false);
+    clearTimeout(this._timer);
+    const delay=opts.immediate?0:700;
+    return new Promise(resolve=>{
+      this._timer=setTimeout(()=>this.flush(opts).then(resolve),delay);
+    });
+  },
+  async flush(opts={}){
+    const c=this.client();
+    if(!c) return false;
+    try{
+      const user=await this.user();
+      const payload=statePayload();
+      const now=new Date().toISOString();
+      payload.onlineMeta=Object.assign(defaultOnlineMeta(), payload.onlineMeta||{}, {dataMode:'online',lastOnlineSync:now});
+      if(opts.backup){
+        await c.from(ONLINE_CONFIG.tables.backupSnapshots).insert({
+          project_id: ONLINE_CONFIG.projectId,
+          snapshot_type: opts.section || 'manual_save',
+          payload,
+          created_by: user ? user.id : null,
+          created_at: now
+        });
+      }
+      const {error}=await c.from(ONLINE_CONFIG.tables.dashboardState).upsert({
+        project_id: ONLINE_CONFIG.projectId,
+        payload,
+        updated_by: user ? user.id : null,
+        updated_at: now
+      },{onConflict:'project_id'});
+      if(error) throw error;
+      if(opts.audit){
+        await c.from(ONLINE_CONFIG.tables.auditLogs).insert({
+          project_id: ONLINE_CONFIG.projectId,
+          action: opts.reason || 'save_dashboard',
+          section: opts.section || 'dashboard',
+          created_by: user ? user.id : null,
+          created_at: now,
+          meta: {active_period: state.active, project_name: ONLINE_CONFIG.projectName}
+        });
+      }
+      state.onlineMeta=payload.onlineMeta;
+      try{localStorage.setItem(currentStorageKey(),JSON.stringify(payload));}catch(e){}
+      if(!opts.silent) toast('Data tersimpan online');
+      return true;
+    }catch(e){
+      this._lastError=e;
+      console.warn('Online save failed:',e);
+      if(!opts.silent) toast('Tersimpan lokal — gagal sinkron Supabase');
+      return false;
+    }
+  }
+};
+
+const Store = {
+  load(){ try{const s=localStorage.getItem(currentStorageKey());return s?JSON.parse(s):null;}catch(e){return null;} },
+  save(opts={}){
+    try{localStorage.setItem(currentStorageKey(),JSON.stringify(statePayload()));}catch(e){}
+    OnlineSync.save(opts);
+  }
+};
+
+
+let state;
+function normalizeBrand(b){
+  const merged=Object.assign({},DEFAULT_BRAND,b||{});
+  if(b&&b.accent&&!b.accentMode) merged.accentMode='manual'; // migrasi data lama: warna manual tetap aman
+  return merged;
+}
+function initState(){
+  const s=Store.load();
+  if(s&&s.periods&&Object.keys(s.periods).length){
+    const act=(s.active&&s.periods[s.active])?s.active:Object.keys(s.periods).sort().pop();
+    state={periods:s.periods,active:act,ui:s.ui||{},brand:normalizeBrand(s.brand),onlineMeta:Object.assign(defaultOnlineMeta(),s.onlineMeta||{})};
+  }else{
+    state={periods:seedPeriods(),active:"2026-05",ui:{},brand:Object.assign({},DEFAULT_BRAND),onlineMeta:defaultOnlineMeta()};
+  }
+}
+const PD=()=>state.periods[state.active];
+const periodKeys=()=>Object.keys(state.periods).sort();
+function meetingModeKey(){return (state.ui&&MEETING_MODES[state.ui.meetingMode])?state.ui.meetingMode:'weekly';}
+function renderMeetingMode(){
+  if(!state.ui) state.ui={};
+  const key=meetingModeKey(), m=MEETING_MODES[key];
+  document.body.setAttribute('data-meeting-mode',key);
+  if($('ctlMeetingMode')) $('ctlMeetingMode').textContent=m.label;
+  if($('dashMeetingMode')) $('dashMeetingMode').textContent=`${m.label} · ${m.note}`;
+  document.querySelectorAll('.meeting-item').forEach(el=>{
+    const active=el.dataset.mode===key;
+    el.classList.toggle('active',active);
+    const chk=el.querySelector('.chk'); if(chk) chk.innerHTML=active?'<i class="fa-solid fa-check"></i>':'';
+  });
+}
+
+const $=id=>document.getElementById(id);
+const idn=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtRp=m=>{const v=Math.round(Number(m||0));return 'Rp\u00a0'+v.toLocaleString('id-ID');};
+const fmtM=m=>idn(m/1e9,2)+' M';
+const fmtPct=v=>idn(v,2)+'%';
+const toNum=v=>parseFloat(String(v).replace(',','.'))||0;
+const esc=s=>String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const fmtInputRp=m=>{const v=Math.round(Number(m||0));return v.toLocaleString('id-ID');};
+const parseInputRp=s=>{const c=String(s).replace(/[^0-9]/g,'');return parseInt(c)||0;};
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function periodMonthName(p){return String((p&&p.label)||'').trim().split(/\s+/)[0]||'Periode';}
+function periodWeekLabel(p){
+  const raw=String((p&&p.reportWeek)||'').trim();
+  if(raw) return /^week\s/i.test(raw)?raw:`Week ${raw}`;
+  const m=periodMonthName(p).toLowerCase();
+  const defaults={januari:'Week 28',februari:'Week 32',maret:'Week 36',april:'Week 40',mei:'Week 44',juni:'Week 48'};
+  return defaults[m]||'Week -';
+}
+function kpiPeriodNote(p){const m=periodMonthName(p);return `${esc(p.label||m)} · ${esc(periodWeekLabel(p))} s/d ${esc(m)}`;}
+
+const KPI_DEFS=[
+  {key:'plan', label:'Progress Plan', unit:'pct', icon:'fa-bullseye', color:'blue', get:p=>p.planPct},
+  {key:'act', label:'Progress Actual', unit:'pct', icon:'fa-person-digging', color:'green', get:p=>p.actualPct},
+  {key:'dev', label:'Deviasi Progress', unit:'pct', icon:'fa-scale-unbalanced', color:'orange', get:p=>p.actualPct-p.planPct},
+  {key:'cin', label:'Total Cash In', unit:'rp', icon:'fa-sack-dollar', color:'navy', get:p=>p.cashIn},
+  {key:'cout', label:'Total Cash Out', unit:'rp', icon:'fa-money-bill-transfer', color:'red', get:p=>p.cashOut},
+  {key:'ctg', label:'Cost To Go', unit:'rp', icon:'fa-calculator', color:'purple', get:p=>p.costToGo},
+  {key:'mp', label:'Total Man Power', unit:'org', icon:'fa-users-gear', color:'teal', get:p=>{let mp=p.manpower;return (mp.sipil+mp.arsitek+mp.mep+mp.lain)||0;}}
+];
+
+const charts={};
+function chart(id,opt){const el=$(id);if(charts[id])charts[id].dispose();charts[id]=echarts.init(el);charts[id].setOption(opt);}
+
+function renderHeader(){
+  const b=state.brand||{};
+  $('brandName').textContent=b.company||CONFIG.company;
+  $('brandTag').textContent=b.tagline||CONFIG.tagline;
+  const p=PD(); $('ctlPeriod').textContent=p.label; $('ctlUpd').textContent=p.lastUpdate;
+  renderMeetingMode();
+  if(typeof accessUpdateUI==='function') accessUpdateUI();
+}
+
+/* ================== Branding Upgrade: Logo Upload & Auto Theme ================== */
+const DEFAULT_LOGO_SVG='<svg viewBox="0 0 42 32" width="36" height="28" aria-hidden="true"><path d="M2 30 L13 3 L21 17 L18 30 Z" fill="#e11d2a"/><path d="M21 17 L29 3 L40 30 L23 30 Z" fill="#ffffff"/></svg>';
+function hexToRgb(hex){hex=String(hex||'').replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex||'0',16)||0;return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h,s,l=(mx+mn)/2;if(mx===mn){h=s=0;}else{const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h/=6;}return [h*360,s,l];}
+const hslCss=(h,s,l)=>`hsl(${h.toFixed(0)} ${(s*100).toFixed(0)}% ${(l*100).toFixed(0)}%)`;
+function extractDominant(img){
+  try{
+    const W=64, ratio=(img.naturalHeight/img.naturalWidth)||1;
+    const c=document.createElement('canvas'); c.width=W; c.height=Math.max(1,Math.round(W*ratio));
+    const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height);
+    const d=ctx.getImageData(0,0,c.width,c.height).data, buckets={};
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3]; if(a<200) continue;
+      const mx=Math.max(r,g,b),mn=Math.min(r,g,b); if(mx>238&&mn>225) continue; if(mx<30) continue;
+      const sat=mx===0?0:(mx-mn)/mx; if(sat<0.22) continue;
+      const key=(r>>5)+'-'+(g>>5)+'-'+(b>>5), bk=buckets[key]||(buckets[key]={r:0,g:0,b:0,n:0,w:0});
+      bk.r+=r; bk.g+=g; bk.b+=b; bk.n++; bk.w+=sat;
+    }
+    let best=null; for(const k in buckets){const bk=buckets[k]; if(!best||bk.w>best.w)best=bk;}
+    if(!best) return null;
+    return {r:Math.round(best.r/best.n),g:Math.round(best.g/best.n),b:Math.round(best.b/best.n)};
+  }catch(e){return null;}
+}
+function applyTheme(){
+  const root=document.documentElement.style;
+  const hex=state.brand&&state.brand.accent;
+  if(!hex){ ['--navy-900','--navy-800','--navy-700','--navy-600'].forEach(v=>root.removeProperty(v)); return; }
+  const {r,g,b}=hexToRgb(hex); let [h,s]=rgbToHsl(r,g,b);
+  s=Math.min(Math.max(s,0.42),0.74);
+  root.setProperty('--navy-900',hslCss(h,s,0.13));
+  root.setProperty('--navy-800',hslCss(h,s,0.18));
+  root.setProperty('--navy-700',hslCss(h,s,0.27));
+  root.setProperty('--navy-600',hslCss(h,s,0.37));
+}
+function applyLogo(){
+  const box=$('logoBox'); if(!box) return;
+  const logo=state.brand&&state.brand.logo;
+  if(logo){ box.classList.add('has-img'); box.innerHTML=`<img src="${logo}" alt="logo">`; }
+  else { box.classList.remove('has-img'); box.innerHTML=DEFAULT_LOGO_SVG; }
+}
+function setAccentFromLogo(){
+  const logo=state.brand&&state.brand.logo; if(!logo) return;
+  const im=new Image();
+  im.onload=function(){ const rgb=extractDominant(im); state.brand.accent=rgb?rgbToHex(rgb.r,rgb.g,rgb.b):null; Store.save(); applyTheme(); syncBrandPanel(); toast('Warna template mengikuti logo'); };
+  im.src=logo;
+}
+function syncBrandPanel(){
+  if(!$('bpCompany')) return;
+  const b=state.brand||{};
+  $('bpCompany').value=b.company||'';
+  $('bpTagline').value=b.tagline||'';
+  const auto=(b.accentMode||'auto')==='auto';
+  $('bpAuto').checked=auto; $('bpManual').checked=!auto;
+  if(b.accent) $('bpColor').value=b.accent;
+  const has=!!b.logo;
+  $('bpPreview').style.display=has?'block':'none'; if(has)$('bpPreview').src=b.logo;
+  $('bpUpText').style.display=has?'none':'inline-flex';
+  $('bpRemoveLogo').style.display=has?'inline-flex':'none';
+}
+function applyBrandAll(){ applyLogo(); applyTheme(); renderHeader(); }
+
+/* ================== Backup JSON ================== */
+function backupFilename(){
+  const b=state.brand||{};
+  const company=(b.company||CONFIG.company).trim();
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0'), mm=String(now.getMonth()+1).padStart(2,'0'), yyyy=now.getFullYear();
+  const periodMonth=(((PD()||{}).label)||'').trim().split(/\s+/)[0].toUpperCase();
+  const safe=x=>String(x).replace(/[\/:*?"<>|]+/g,'').trim();
+  return `${safe(company)}_PROGRESS_${dd}${mm}${yyyy}_${safe(periodMonth)||'BACKUP'}.json`;
+}
+function exportData(){
+  try{
+    const data={__app:'progress-performance-dashboard',__v:4,exportedAt:new Date().toISOString(),company:(state.brand&&state.brand.company)||CONFIG.company,projectId:(state.onlineMeta&&state.onlineMeta.projectId)||ONLINE_CONFIG.projectId,activeLabel:((PD()||{}).label)||'',periods:state.periods,active:state.active,ui:state.ui,brand:state.brand,onlineMeta:state.onlineMeta||defaultOnlineMeta()};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=backupFilename(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),800);
+    toast('Data berhasil diekspor');
+  }catch(e){alert('Gagal mengekspor data.');}
+}
+function importData(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!data||!data.periods||!Object.keys(data.periods).length) throw new Error('format');
+      if(!confirm('Impor JSON akan mengganti data dashboard yang sedang tersimpan. Lanjutkan?')) return;
+      state.periods=data.periods;
+      Object.values(state.periods).forEach(x=>{ensureAreaEpc(x); ensureCashDetails(x);});
+      state.active=(data.active&&data.periods[data.active])?data.active:Object.keys(data.periods).sort().pop();
+      state.ui=data.ui||{};
+      state.brand=normalizeBrand(data.brand);
+      state.onlineMeta=Object.assign(defaultOnlineMeta(),data.onlineMeta||{});
+      Store.save({reason:'import_json',section:'import',backup:true,audit:true}); applyBrandAll(); syncBrandPanel(); renderAll();
+      $('periodDD').classList.remove('open'); closeEditor(); toast('Data berhasil diimpor');
+    }catch(e){alert('File JSON tidak valid untuk dashboard ini.');}
+  };
+  rd.readAsText(file);
+}
+
+function renderKPIs(p){
+  $('kpiRow').innerHTML=KPI_DEFS.map(def=>{
+    const raw=def.get(p);
+    let val='';
+    if(def.unit==='pct') val=fmtPct(raw);
+    else if(def.unit==='rp') val=`<span class="cur">Rp</span>${fmtInputRp(raw)}`;
+    else val=`${raw} <span class="cur">Orang</span>`;
+    let colorClass=def.color;
+    if(def.key==='dev' && raw<0) colorClass='red';
+    const note=kpiPeriodNote(p);
+    return `<div class="kpi" data-card="kpi-${def.key}"><div class="kpi-top"><div class="kpi-ic ic-${colorClass}"><i class="fa-solid ${def.icon}"></i></div><div class="kpi-label">${def.label}</div></div>
+      <div class="kpi-val">${val}</div><div class="kpi-period-note" title="${note}"><i class="fa-regular fa-calendar-check"></i>${note}</div></div>`;
+  }).join('');
+}
+
+function buildCharts(p){
+  // 1. S-Curve
+  const sc=p.sCurve;
+  chart('cTrend',{
+    tooltip:{trigger:'axis',valueFormatter:v=>v!=null?v+'%':'-'},
+    legend:{data:['Plan','Actual'],bottom:0},
+    grid:{left:10,right:20,top:20,bottom:30,containLabel:true},
+    xAxis:{type:'category',data:sc.months,axisLabel:{fontSize:10}},yAxis:{type:'value',max:100,axisLabel:{fontSize:10,formatter:'{value}%'}},
+    series:[
+      {name:'Plan',type:'line',smooth:true,data:sc.plan,lineStyle:{width:3,color:'#15347f'},itemStyle:{color:'#15347f'}},
+      {name:'Actual',type:'line',smooth:true,data:sc.actual,lineStyle:{width:3,color:'#16a34a'},itemStyle:{color:'#16a34a'}}
+    ]
+  });
+
+  // 2. Manpower
+  const mp=p.manpower;
+  chart('cManpower',{
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    grid:{left:10,right:10,top:20,bottom:10,containLabel:true},
+    xAxis:{type:'category',data:['Sipil','Arsitek','MEP','Lainnya'],axisLabel:{fontSize:11}},
+    yAxis:{type:'value'},
+    series:[{type:'bar',data:[
+      {value:mp.sipil,itemStyle:{color:PALETTE[0]}}, {value:mp.arsitek,itemStyle:{color:PALETTE[1]}},
+      {value:mp.mep,itemStyle:{color:PALETTE[2]}}, {value:mp.lain,itemStyle:{color:PALETTE[3]}}
+    ],barWidth:'50%',label:{show:true,position:'top',fontWeight:'bold'}}]
+  });
+
+  // 3. Material
+  const matBox=$('cMaterial');
+  matBox.innerHTML=`<div class="tl-inner">`+p.materials.map((m,i)=>{
+    const pct=m.target>0?(m.actual/m.target)*100:0;
+    return `<div class="tl-row">
+      <div class="tl-name"><span>${esc(m.name)}</span><span>${idn(m.actual,0)} / ${idn(m.target,0)} ${m.unit}</span></div>
+      <div class="tl-bar"><div class="tl-track"><div class="tl-fill" style="width:${Math.min(pct,100)}%;background:${PALETTE[i%PALETTE.length]}"></div></div><span class="tl-val">${fmtPct(pct)}</span></div>
+    </div>`;
+  }).join('')+`</div>`;
+
+  // 4. Action Plan
+  const actCount = {Selesai:0, Proses:0, Tertunda:0};
+  p.actions.forEach(a=>{if(actCount[a.status]!=null)actCount[a.status]++;});
+  const actData = Object.keys(actCount).map(k=>({name:k,value:actCount[k],itemStyle:{color:STATUS_ACT[k]}}));
+  chart('cAction',{
+    tooltip:{trigger:'item'}, legend:{bottom:0,icon:'circle'},
+    series:[{type:'pie',radius:['50%','75%'],center:['50%','45%'],label:{show:false},data:actData}]
+  });
+  const totAct=p.actions.length;
+  $('cActionCenter').innerHTML=`<div class="dc-val" style="font-size:22px">${totAct}</div><div class="dc-lab">Task</div>`;
+}
+
+
+function renderAreaEpc(p){
+  const work=ensureAreaEpc(p);
+  const groups=areaGroupStats(p);
+  $('areaEpcSummary').innerHTML = groups.map(g=>`<div class="area-card">
+    <div class="area-card-h"><div class="area-title"><span class="area-dot" style="background:${g.color}"></span>${esc(g.area)}</div><div class="area-packages">${g.list.length} Paket</div></div>
+    <div class="area-metrics">
+      <div class="area-metric"><span>Plan</span><b>${fmtPct(g.plan)}</b></div>
+      <div class="area-metric"><span>Aktual</span><b class="${g.actual>=g.plan?'pos':'warn'}">${fmtPct(g.actual)}</b></div>
+      <div class="area-metric"><span>Deviasi</span><b class="${g.dev>0?'pos':g.dev<0?'neg':'warn'}">${g.dev>0?'+':''}${fmtPct(g.dev)}</b></div>
+    </div>
+  </div>`).join('');
+
+  chart('cAreaEpc',{
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>fmtPct(v)},
+    legend:{data:['Plan','Aktual'],bottom:0},
+    grid:{left:10,right:20,top:18,bottom:46,containLabel:true},
+    xAxis:{type:'value',max:100,axisLabel:{fontSize:10,formatter:'{value}%'}},
+    yAxis:{type:'category',data:work.map(w=>w.scope),axisLabel:{fontSize:10,width:130,overflow:'truncate'}},
+    series:[
+      {name:'Plan',type:'bar',barWidth:10,data:work.map(w=>Number(wpPlan(w).toFixed(2))),itemStyle:{color:'#15347f',borderRadius:[0,7,7,0]}},
+      {name:'Aktual',type:'bar',barWidth:10,data:work.map(w=>Number(wpActual(w).toFixed(2))),itemStyle:{color:'#16a34a',borderRadius:[0,7,7,0]}}
+    ]
+  });
+
+  $('areaEpcMatrix').innerHTML = `<table class="epc-table"><thead><tr><th>Area / Paket</th>${EPC_PHASES.map(ph=>`<th>${ph}</th>`).join('')}<th>Deviasi Avg.</th></tr></thead><tbody>`+
+    work.map(w=>{
+      const dev=wpActual(w)-wpPlan(w);
+      return `<tr><td class="epc-work"><span class="epc-area-pill"><span class="area-dot" style="background:${AREA_COLORS[w.area]||PALETTE[0]}"></span>${esc(w.area)}</span><div class="epc-scope">${esc(w.scope)}</div></td>`+
+      EPC_PHASES.map(ph=>{ const x=w.epc[ph]; return `<td class="epc-cell"><div class="epc-cell-top"><span>P/A</span><b>${fmtPct(x.plan)} / ${fmtPct(x.actual)}</b></div><div class="epc-dual"><div class="epc-track" title="Plan ${fmtPct(x.plan)}"><i style="width:${Math.min(x.plan,100)}%"></i></div><div class="epc-track" title="Aktual ${fmtPct(x.actual)}"><i style="width:${Math.min(x.actual,100)}%"></i></div></div></td>`; }).join('')+
+      `<td><span class="epc-dev ${dev>0?'pos':dev<0?'neg':'flat'}">${dev>0?'+':''}${fmtPct(dev)}</span></td></tr>`;
+    }).join('')+`</tbody></table>`;
+}
+
+function renderSummaries(p){
+  const bal = p.cashIn - p.cashOut;
+  $('cfBody').innerHTML=`<div class="kv">
+    <div class="kv-row"><span class="k">Cash In</span><span class="v pos">${fmtRp(p.cashIn)}</span></div>
+    <div class="kv-row"><span class="k">Cash Out</span><span class="v neg">${fmtRp(p.cashOut)}</span></div>
+    <div class="kv-row hl" style="margin-top:2px;padding:8px 10px"><span class="k">Balance</span><span class="v">${fmtRp(bal)}</span></div>
+    <div class="kv-row" style="margin-top:8px"><span class="k">Cost To Go</span><span class="v warn">${fmtRp(p.costToGo)}</span></div>
+    <div class="kv-row hl" style="background:var(--teal)"><span class="k">Plan Target (Juni)</span><span class="v">${fmtRp(p.planJuni)}</span></div>
+  </div>`;
+
+  const mpRows=ensureManpowerLoading(p);
+  const totalMp = p.manpower.sipil + p.manpower.arsitek + p.manpower.mep + p.manpower.lain;
+  $('mpBody').innerHTML=`<div class="kv">
+    <div class="kv-row"><span class="k">Sipil</span><span class="v">${p.manpower.sipil} Orang</span></div>
+    <div class="kv-row"><span class="k">Arsitektur</span><span class="v">${p.manpower.arsitek} Orang</span></div>
+    <div class="kv-row"><span class="k">MEP</span><span class="v">${p.manpower.mep} Orang</span></div>
+    <div class="kv-row hl"><span class="k">Total Aktif Area</span><span class="v">${totalMp} Orang</span></div>
+    <div class="kv-row"><span class="k">Loading Detail</span><span class="v">${mpRows.length} Tanggal</span></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.4"><b>Note:</b> Rotasi Shift Malam wajib dilakukan segera sebelum dan sesudah jadwal OFF untuk crew MEP sesuai instruksi operasional.</div>
+  </div>`;
+
+  const matReq=ensureMaterialRequests(p);
+  $('matBody').innerHTML=`<div class="kv">`+matReq.slice(0,4).map(m=>
+    `<div class="kv-row" style="padding:6px 2px"><span class="k" style="color:var(--ink)">${esc(m.noMR||'-')}</span><span class="v" style="font-size:12px;color:var(--muted)">ETA ${formatDateID(m.eta)}</span></div>`
+  ).join('')+`</div>`;
+
+  $('actBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;margin-top:5px">`+ensureActions(p).slice(0,4).map(a=>
+    `<div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px solid var(--line)">
+      <span style="font-weight:600;color:var(--ink);flex:1;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.task)}</span>
+      <span style="padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;color:#fff;background:${STATUS_ACT[a.status]}">Mei ${fmtPct(a.meiActual)} · Juni ${fmtPct(a.juniPlan)}</span>
+    </div>`
+  ).join('')+`</div>`;
+}
+
+/* ================== Detail Drawer Logic ================== */
+let detailKind = null;
+let detailSort = 'value';
+
+function openDetail(kind) { detailKind = kind; detailSort = 'value'; syncSortUI(); renderDetail(); $('detailMask').classList.add('open'); $('detailDrawer').classList.add('open'); }
+function closeDetail() { $('detailMask').classList.remove('open'); $('detailDrawer').classList.remove('open'); }
+function setDetailSort(s) { detailSort = s; syncSortUI(); renderDetail(); }
+function syncSortUI() { document.querySelectorAll('#detailDrawer .det-sort').forEach(b=>b.classList.toggle('active',b.dataset.s===detailSort)); }
+
+const stat = (k,v) => `<div class="det-stat"><div class="det-stat-k">${esc(k)}</div><div class="det-stat-v" title="${esc(v)}">${v}</div></div>`;
+function detRow(idx, color, name, bigVal, subItems, barPct) {
+  const top = idx === 0 && detailSort === 'value';
+  return `<div class="det-row">
+    <div class="det-rank${top?' top':''}">${idx+1}</div>
+    <div class="det-main">
+      <div class="det-line"><span class="det-name"><span class="det-dot" style="background:${color}"></span>${esc(name)}</span><span class="det-vals"><b>${bigVal}</b></span></div>
+      <div class="det-sub">${subItems.filter(Boolean).join('')}</div>
+      <div class="det-bar"><i style="width:${barPct.toFixed(1)}%;background:${color}"></i></div>
+    </div>
+  </div>`;
+}
+
+function renderDetail() {
+  const p = PD();
+  if (detailKind === 'cash') renderCashDetail(p);
+  else if (detailKind === 'manpower') renderManpowerDetail(p);
+  else if (detailKind === 'material') renderMaterialDetail(p);
+  else if (detailKind === 'epc') renderEpcDetail(p);
+  else if (detailKind === 'action') renderActionDetail(p);
+}
+
+function renderCashDetail(p) {
+  ensureCashDetails(p);
+  const terms=[...p.cashTerms].map((x,i)=>({...x, idx:i}));
+  const out=[...p.cashOutMonthly].map((x,i)=>({...x, idx:i, total:cashOutTotalRow(x)}));
+  const eacItems=[...p.eacBreakdown].map((x,i)=>({...x, idx:i}));
+  terms.sort(detailSort==='value'?(a,b)=>b.amount-a.amount:(a,b)=>a.term.localeCompare(b.term,'id'));
+  out.sort(detailSort==='value'?(a,b)=>b.total-a.total:(a,b)=>a.month.localeCompare(b.month,'id'));
+  eacItems.sort(detailSort==='value'?(a,b)=>b.value-a.value:(a,b)=>a.component.localeCompare(b.component,'id'));
+  const termTotal=terms.reduce((s,x)=>s+parseInputRp(x.amount),0);
+  const outTotal=out.reduce((s,x)=>s+x.total,0);
+  const costToGo=parseInputRp(p.costToGo);
+  const eac=eacTotal(p);
+  const eacBreakTotal=eacItems.reduce((s,x)=>s+parseInputRp(x.value),0);
+  $('detailTitle').textContent='Rincian Cash Management & EAC';
+  $('detailSub').textContent=`${p.label} · Termin cash in, pengeluaran bulanan, dan estimasi EAC`;
+  $('detailStats').innerHTML=stat('Cash In Termin', fmtRp(termTotal))+stat('Cash Out Bulanan', fmtRp(outTotal))+stat('Cost To Go / ETC', fmtRp(costToGo))+stat('EAC', fmtRp(eac));
+  const termTable = `<div class="cash-detail-section"><h4><i class="fa-solid fa-file-invoice-dollar"></i> Cash In per Termin s/d Saat Ini</h4><div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>Termin</th><th>Milestone</th><th>Invoice Date</th><th>Paid Date</th><th class="num">Nilai</th><th>Status</th></tr></thead><tbody>${terms.map(x=>`<tr><td><b>${esc(x.term)}</b></td><td>${esc(x.milestone||'-')}</td><td>${formatDateID(x.invoiceDate)}</td><td>${formatDateID(x.paidDate)}</td><td class="num"><b>${fmtRp(x.amount)}</b></td><td><span class="pill" style="background:${x.status==='Paid'?'var(--green)':x.status==='Planned'?'var(--orange)':'var(--navy-700)'}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+  const outTable = `<div class="cash-detail-section"><h4><i class="fa-solid fa-receipt"></i> Cash Out berdasarkan Bulan</h4><div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>Bulan</th><th class="num">Sipil</th><th class="num">Arsitektur</th><th class="num">MEP</th><th class="num">Procurement</th><th class="num">Umum</th><th class="num">Total</th></tr></thead><tbody>${out.map(x=>`<tr><td><b>${esc(x.month||'-')}</b></td><td class="num">${fmtRp(x.sipil)}</td><td class="num">${fmtRp(x.arsitektur)}</td><td class="num">${fmtRp(x.mep)}</td><td class="num">${fmtRp(x.procurement)}</td><td class="num">${fmtRp(x.umum)}</td><td class="num"><b>${fmtRp(x.total)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  const eacTable = `<div class="cash-detail-section"><h4><i class="fa-solid fa-chart-pie"></i> Cost To Go / Estimation at Completion</h4><div class="eac-formula"><div><div class="k">Formula EAC</div><div class="v">Cash Out + Cost To Go</div></div><div><div class="k">${fmtRp(p.cashOut)} + ${fmtRp(p.costToGo)}</div><div class="v">${fmtRp(eac)}</div></div></div><div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>Komponen ETC / Cost To Go</th><th class="num">Nilai</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${eacItems.map(x=>`<tr><td><b>${esc(x.component||'-')}</b></td><td class="num"><b>${fmtRp(x.value)}</b></td><td><span class="pill" style="background:${x.status==='Planned'?'var(--orange)':x.status==='Review'?'var(--purple)':'var(--navy-700)'}">${esc(x.status)}</span></td><td>${esc(x.note||'-')}</td></tr>`).join('')}</tbody></table></div><div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-top:7px">Total breakdown ETC: ${fmtRp(eacBreakTotal)} · Selisih terhadap Cost To Go: ${fmtRp(eacBreakTotal-costToGo)}</div><div class="eac-dev-list"><div class="eac-dev-item"><b>1. Update ETC per EPC</b><span>Hitung sisa biaya Persiapan, Engineering, Procurement, dan Construction per area setiap periode.</span></div><div class="eac-dev-item"><b>2. Hubungkan MR/PO Outstanding</b><span>Material request dan PO yang belum datang menjadi basis forecast biaya procurement.</span></div><div class="eac-dev-item"><b>3. Tambahkan Risk & Contingency</b><span>Cadangan risiko untuk perubahan desain, keterlambatan, eskalasi harga, dan percepatan.</span></div><div class="eac-dev-item"><b>4. Review bulanan</b><span>Management Review membandingkan EAC bulan berjalan vs bulan sebelumnya dan menetapkan corrective action.</span></div></div></div>`;
+  $('detailBody').innerHTML = termTable + outTable + eacTable;
+}
+
+function renderManpowerDetail(p) {
+  const items = ensureManpowerLoading(p).map((x,i)=>({
+    ...x, idx:i, total:(parseInt(x.sipil)||0)+(parseInt(x.arsitek)||0)+(parseInt(x.mep)||0), color:PALETTE[i%PALETTE.length]
+  }));
+  items.sort(detailSort==='value'?(a,b)=>b.total-a.total:(a,b)=>(a.vendor+a.category+a.date).localeCompare(b.vendor+b.category+b.date,'id'));
+  const totalSipil=items.reduce((s,x)=>s+x.sipil,0), totalArs=items.reduce((s,x)=>s+x.arsitek,0), totalMep=items.reduce((s,x)=>s+x.mep,0);
+  const total=totalSipil+totalArs+totalMep;
+  const top=items.slice().sort((a,b)=>b.total-a.total)[0];
+  $('detailTitle').textContent = 'Rincian Man Power Loading';
+  $('detailSub').textContent = `${p.label} · Tanggal loading, vendor/subkon, kategori, Sipil, Arsitek, MEP`;
+  $('detailStats').innerHTML = stat('Total Loading', `${items.length} Tanggal`) + stat('Total Personil', `${total} Orang`) + stat('Sipil / Arsitek / MEP', `${totalSipil} / ${totalArs} / ${totalMep}`) + stat('Loading Terbesar', top ? `${esc(top.vendor)} · ${top.total} Orang` : '-');
+  $('detailBody').innerHTML = items.length ? `<div class="detail-table-wrap"><table class="detail-table">
+    <thead><tr><th>Tanggal Man Power Loading</th><th>Vendor/Subkon</th><th>Kategori</th><th class="num">Sipil</th><th class="num">Arsitek</th><th class="num">MEP</th><th class="num">Total</th></tr></thead>
+    <tbody>${items.map(x=>`<tr>
+      <td>${formatDateID(x.date)}</td>
+      <td>${esc(x.vendor||'-')}</td>
+      <td><span class="muted">${esc(x.category||'-')}</span></td>
+      <td class="num">${idn(x.sipil,0)}</td>
+      <td class="num">${idn(x.arsitek,0)}</td>
+      <td class="num">${idn(x.mep,0)}</td>
+      <td class="num"><b>${idn(x.total,0)}</b></td>
+    </tr>`).join('')}</tbody></table></div>` : '<div style="font-size:13px;color:var(--muted);padding:20px 4px;text-align:center">Belum ada rincian man power loading.</div>';
+}
+
+function renderMaterialDetail(p) {
+  let items = ensureMaterialRequests(p).map((m,i)=>({
+    ...m, totalPrice:(toNum(m.qtyPo)*parseInputRp(m.unitPrice)), color:PALETTE[i%PALETTE.length]
+  }));
+  items.sort(detailSort==='value'?(a,b)=>b.totalPrice-a.totalPrice:(a,b)=>(a.noMR+a.description).localeCompare(b.noMR+b.description,'id'));
+  const totalPrice=items.reduce((s,x)=>s+x.totalPrice,0);
+  const totalQty=items.reduce((s,x)=>s+toNum(x.qtyPo),0);
+  const etaList=items.map(x=>x.eta).filter(Boolean).sort();
+  $('detailTitle').textContent = 'Rincian Critical Material Delivery';
+  $('detailSub').textContent = `${p.label} · Material request sesuai periode aktif`;
+  $('detailStats').innerHTML = stat('Total MR', `${items.length} Request`) + stat('Total Qty PO', idn(totalQty,0)) + stat('Total Nilai PO', fmtRp(totalPrice)) + stat('ETA Terdekat', etaList.length ? formatDateID(etaList[0]) : '-');
+  $('detailBody').innerHTML = items.length ? `<div class="detail-table-wrap"><table class="detail-table">
+    <thead><tr><th>No MR</th><th>PO Request Date</th><th>Deskripsi Item</th><th class="num">Quantity PO</th><th>ETA</th><th class="num">Harga Satuan</th><th class="num">Harga Total</th></tr></thead>
+    <tbody>${items.map(x=>`<tr>
+      <td><b>${esc(x.noMR||'-')}</b></td>
+      <td>${formatDateID(x.requestDate)}</td>
+      <td>${esc(x.description||'-')}<div class="muted">Unit: ${esc(x.unit||'-')}</div></td>
+      <td class="num">${idn(x.qtyPo,0)} ${esc(x.unit||'')}</td>
+      <td>${formatDateID(x.eta)}</td>
+      <td class="num">${fmtRp(x.unitPrice)}</td>
+      <td class="num"><b>${fmtRp(x.totalPrice)}</b></td>
+    </tr>`).join('')}</tbody></table></div>` : '<div style="font-size:13px;color:var(--muted);padding:20px 4px;text-align:center">Belum ada material request pada periode ini.</div>';
+}
+
+function renderActionDetail(p) {
+  const items = ensureActions(p).map((a,i)=>({...a, dev:toNum(a.meiActual)-toNum(a.meiPlan), color:STATUS_ACT[a.status]||PALETTE[i%PALETTE.length]}));
+  items.sort(detailSort==='value'?(a,b)=>b.juniPlan-a.juniPlan:(a,b)=>a.task.localeCompare(b.task,'id'));
+  const avgMeiPlan=avg(items.map(x=>x.meiPlan)), avgMeiActual=avg(items.map(x=>x.meiActual)), avgJuniPlan=avg(items.map(x=>x.juniPlan));
+  $('detailTitle').textContent = 'Rincian Action Plan Teratas';
+  $('detailSub').textContent = `${p.label} · Mei berjalan serta rencana Juni`;
+  $('detailStats').innerHTML = stat('Avg Plan Mei', fmtPct(avgMeiPlan)) + stat('Avg Aktual Mei', fmtPct(avgMeiActual)) + stat('Deviasi Mei', `${avgMeiActual-avgMeiPlan>0?'+':''}${fmtPct(avgMeiActual-avgMeiPlan)}`) + stat('Avg Plan Juni', fmtPct(avgJuniPlan));
+  const progressCell=(v)=>`<div class="month-progress"><div class="month-bar"><i style="width:${Math.max(0,Math.min(100,toNum(v)))}%"></i></div><b>${fmtPct(toNum(v))}</b></div>`;
+  $('detailBody').innerHTML = items.length ? `<div class="detail-table-wrap"><table class="detail-table">
+    <thead><tr><th>Action Plan</th><th>Status</th><th>Mei Plan</th><th>Mei Aktual</th><th class="num">Deviasi Mei</th><th>Juni Plan</th></tr></thead>
+    <tbody>${items.map(x=>`<tr>
+      <td><b>${esc(x.task)}</b></td>
+      <td><span class="pill" style="background:${x.color}">${esc(x.status)}</span></td>
+      <td>${progressCell(x.meiPlan)}</td>
+      <td>${progressCell(x.meiActual)}</td>
+      <td class="num" style="color:${x.dev<0?'var(--red)':'var(--green)'}"><b>${x.dev>0?'+':''}${fmtPct(x.dev)}</b></td>
+      <td>${progressCell(x.juniPlan)}</td>
+    </tr>`).join('')}</tbody></table></div>` : '<div style="font-size:13px;color:var(--muted);padding:20px 4px;text-align:center">Belum ada rincian action plan.</div>';
+}
+
+
+function renderEpcDetail(p) {
+  const work=ensureAreaEpc(p);
+  const groups=areaGroupStats(p);
+  let items=[];
+  work.forEach((w,wi)=>EPC_PHASES.forEach(ph=>{
+    const x=w.epc[ph]; items.push({name:`${w.area} · ${w.scope}`, phase:ph, plan:x.plan, actual:x.actual, dev:x.actual-x.plan, color:AREA_COLORS[w.area]||PALETTE[wi%PALETTE.length]});
+  }));
+  items.sort(detailSort==='value'?(a,b)=>b.actual-a.actual:(a,b)=>(a.name+a.phase).localeCompare(b.name+b.phase,'id'));
+  const max=Math.max(...items.map(x=>x.actual),1);
+  const totalPlan=avg(work.map(wpPlan)), totalActual=avg(work.map(wpActual));
+  $('detailTitle').textContent='Rincian Progress Area & EPC';
+  $('detailSub').textContent=`${p.label} · ${work.length} Paket · ${EPC_PHASES.length} Fase EPC`;
+  $('detailStats').innerHTML=stat('Rata-rata Plan',fmtPct(totalPlan))+stat('Rata-rata Aktual',fmtPct(totalActual))+stat('Deviasi Avg.',`${totalActual-totalPlan>0?'+':''}${fmtPct(totalActual-totalPlan)}`)+stat('Area',groups.map(g=>g.area).join(', '));
+  $('detailBody').innerHTML=items.map((x,i)=>detRow(i,x.color,`${x.name} — ${x.phase}`,fmtPct(x.actual),[
+    `<span class="det-rp">Plan: ${fmtPct(x.plan)}</span>`,
+    `<span class="det-share">Deviasi: ${x.dev>0?'+':''}${fmtPct(x.dev)}</span>`
+  ],Math.min(x.actual/max*100,100))).join('');
+}
+
+function renderAll(){
+  const p=PD();
+  ensureAreaEpc(p); ensureCashDetails(p); ensureManpowerLoading(p); ensureMaterialRequests(p); ensureActions(p); applyBrandAll(); renderKPIs(p); buildCharts(p); renderAreaEpc(p); renderSummaries(p);
+  $('periodList').innerHTML=periodKeys().map(k=>{
+    const act=k===state.active; return `<div class="pd-item${act?' active':''}" data-k="${k}"><span>${esc(state.periods[k].label)}</span><span class="yr">${act?'<i class="fa-solid fa-check chk"></i> ':''}${esc(state.periods[k].year)}</span></div>`;
+  }).join('');
+  $('periodList').querySelectorAll('.pd-item').forEach(el=>el.onclick=()=>{state.active=el.dataset.k;Store.save();$('periodDD').classList.remove('open');renderAll();});
+  applyVisibility();
+  if (detailKind && $('detailDrawer').classList.contains('open')) renderDetail();
+}
+
+/* ================== Editor Logic ================== */
+function trendRow(m='', p='', a=''){
+  return `<tr class="trend-row"><td>—</td>
+  <td><input class="t-m" value="${esc(m)}"></td>
+  <td><input class="t-p" inputmode="decimal" value="${p!==null?p:''}"></td>
+  <td><input class="t-a" inputmode="decimal" value="${a!==null?a:''}"></td>
+  <td><button class="del-btn" onclick="this.closest('tr').remove()" style="height:30px">×</button></td></tr>`;
+}
+function matRow(n='', a='', t='', u=''){
+  return `<div class="row-edit mat"><input class="m-n" placeholder="Nama" value="${esc(n)}"><input class="m-a" inputmode="numeric" placeholder="Aktual" value="${a}"><input class="m-t" inputmode="numeric" placeholder="Target" value="${t}"><input class="m-u" placeholder="Unit" value="${esc(u)}"><button class="del-btn" onclick="this.closest('.row-edit').remove()">×</button></div>`;
+}
+function mpLoadingRow(date='', vendor='', category='', sipil='', arsitek='', mep=''){
+  return `<div class="mp-load-row"><input class="ml-date" type="date" value="${esc(date)}"><input class="ml-vendor" placeholder="Vendor/Subkon" value="${esc(vendor)}"><input class="ml-category" placeholder="Kategori" value="${esc(category)}"><input class="ml-sipil" inputmode="numeric" placeholder="0" value="${sipil}"><input class="ml-arsitek" inputmode="numeric" placeholder="0" value="${arsitek}"><input class="ml-mep" inputmode="numeric" placeholder="0" value="${mep}"><button class="del-btn" onclick="this.closest('.mp-load-row').remove()">×</button></div>`;
+}
+function matReqRow(noMR='', requestDate='', desc='', qty='', unit='', eta='', unitPrice=''){
+  return `<div class="mat-req-row"><input class="mr-no" placeholder="No MR" value="${esc(noMR)}"><input class="mr-date" type="date" value="${esc(requestDate)}"><input class="mr-desc" placeholder="Deskripsi item" value="${esc(desc)}"><input class="mr-qty" inputmode="decimal" placeholder="Qty" value="${qty}"><input class="mr-unit" placeholder="Unit" value="${esc(unit)}"><input class="mr-eta" type="date" value="${esc(eta)}"><input class="mr-price" inputmode="numeric" placeholder="Harga satuan" value="${unitPrice?fmtInputRp(unitPrice):''}"><button class="del-btn" onclick="this.closest('.mat-req-row').remove()">×</button></div>`;
+}
+function cashTermRow(term='', milestone='', invoiceDate='', paidDate='', amount='', status='Paid'){
+  const opts=['Paid','Submitted','Planned','On Hold'].map(x=>`<option value="${x}" ${status===x?'selected':''}>${x}</option>`).join('');
+  return `<div class="cash-term-row"><input class="ct-term" placeholder="Termin" value="${esc(term)}"><input class="ct-mile" placeholder="Milestone" value="${esc(milestone)}"><input class="ct-inv" type="date" value="${esc(invoiceDate)}"><input class="ct-paid" type="date" value="${esc(paidDate)}"><input class="ct-amount money-field" inputmode="numeric" placeholder="Nilai" value="${amount?fmtInputRp(amount):''}"><select class="ct-status">${opts}</select><button class="del-btn" onclick="this.closest('.cash-term-row').remove()">×</button></div>`;
+}
+function cashOutRow(month='', sipil='', arsitektur='', mep='', procurement='', umum=''){
+  const total=parseInputRp(sipil)+parseInputRp(arsitektur)+parseInputRp(mep)+parseInputRp(procurement)+parseInputRp(umum);
+  return `<div class="cash-out-row"><input class="co-month" placeholder="Bulan" value="${esc(month)}"><input class="co-sipil money-field" inputmode="numeric" placeholder="Sipil" value="${sipil?fmtInputRp(sipil):''}"><input class="co-ars money-field" inputmode="numeric" placeholder="Arsitektur" value="${arsitektur?fmtInputRp(arsitektur):''}"><input class="co-mep money-field" inputmode="numeric" placeholder="MEP" value="${mep?fmtInputRp(mep):''}"><input class="co-proc money-field" inputmode="numeric" placeholder="Procurement" value="${procurement?fmtInputRp(procurement):''}"><input class="co-umum money-field" inputmode="numeric" placeholder="Umum" value="${umum?fmtInputRp(umum):''}"><input class="co-total" value="${fmtInputRp(total)}" readonly><button class="del-btn" onclick="this.closest('.cash-out-row').remove()">×</button></div>`;
+}
+function eacRow(component='', value='', status='Open', note=''){
+  const opts=['Open','Review','Planned','Locked'].map(x=>`<option value="${x}" ${status===x?'selected':''}>${x}</option>`).join('');
+  return `<div class="eac-row"><input class="eac-comp" placeholder="Komponen" value="${esc(component)}"><input class="eac-val money-field" inputmode="numeric" placeholder="Nilai" value="${value?fmtInputRp(value):''}"><select class="eac-status">${opts}</select><input class="eac-note" placeholder="Catatan" value="${esc(note)}"><button class="del-btn" onclick="this.closest('.eac-row').remove()">×</button></div>`;
+}
+function actRow(n='', s='Proses', meiPlan='', meiActual='', juniPlan=''){
+  const opts = ['Proses','Selesai','Tertunda'].map(x=>`<option value="${x}" ${s===x?'selected':''}>${x}</option>`).join('');
+  return `<div class="act-plan-row"><input class="a-n" placeholder="Task" value="${esc(n)}"><select class="a-s">${opts}</select><input class="a-mp" inputmode="decimal" placeholder="Plan Mei" value="${meiPlan}"><input class="a-ma" inputmode="decimal" placeholder="Aktual Mei" value="${meiActual}"><input class="a-jp" inputmode="decimal" placeholder="Plan Juni" value="${juniPlan}"><button class="del-btn" onclick="this.closest('.act-plan-row').remove()">×</button></div>`;
+}
+
+
+function areaEpcEditorCard(w, idx){
+  return `<div class="epc-edit-card" data-epc-idx="${idx}">
+    <div class="epc-edit-head"><div><b>${esc(w.scope)}</b><span>${esc(w.area)}</span></div><span class="epc-area-pill"><span class="area-dot" style="background:${AREA_COLORS[w.area]||PALETTE[0]}"></span>${esc(w.area)}</span></div>
+    <div class="epc-edit-grid">${EPC_PHASES.map(ph=>{ const x=w.epc[ph]||{plan:0,actual:0}; return `<div class="epc-edit-phase"><label>${ph}</label><div class="epc-input-pair"><input class="epc-plan" data-phase="${ph}" inputmode="decimal" placeholder="Plan" value="${x.plan}"><input class="epc-actual" data-phase="${ph}" inputmode="decimal" placeholder="Aktual" value="${x.actual}"></div></div>`; }).join('')}</div>
+  </div>`;
+}
+
+function populateEditor(){
+  const p=PD();
+  $('ed_label').value=p.label; $('ed_year').value=p.year; $('ed_update').value=p.lastUpdate; $('ed_reportWeek').value=periodWeekLabel(p);
+  $('ed_compare').innerHTML='<option value="">-</option>'+periodKeys().filter(k=>k!==state.active).map(k=>`<option value="${k}" ${p.compareTo===k?'selected':''}>${esc(state.periods[k].label)}</option>`).join('');
+  $('ed_planPct').value=p.planPct; $('ed_actPct').value=p.actualPct;
+  $('ed_cashIn').value=fmtInputRp(p.cashIn); $('ed_cashOut').value=fmtInputRp(p.cashOut);
+  $('ed_costToGo').value=fmtInputRp(p.costToGo); $('ed_planJuni').value=fmtInputRp(p.planJuni);
+  ensureCashDetails(p);
+  $('ed_cash_terms').innerHTML = p.cashTerms.map(x=>cashTermRow(x.term, x.milestone, x.invoiceDate, x.paidDate, x.amount, x.status)).join('');
+  $('ed_cash_out_monthly').innerHTML = p.cashOutMonthly.map(x=>cashOutRow(x.month, x.sipil, x.arsitektur, x.mep, x.procurement, x.umum)).join('');
+  $('ed_eac_breakdown').innerHTML = p.eacBreakdown.map(x=>eacRow(x.component, x.value, x.status, x.note)).join('');
+  $('ed_mpSipil').value=p.manpower.sipil; $('ed_mpArsitek').value=p.manpower.arsitek;
+  $('ed_mpMep').value=p.manpower.mep; $('ed_mpLain').value=p.manpower.lain;
+  $('ed_trend_rows').innerHTML = p.sCurve.months.map((m,i)=>trendRow(m, p.sCurve.plan[i], p.sCurve.actual[i])).join('');
+  $('ed_mat').innerHTML = p.materials.map(m=>matRow(m.name, m.actual, m.target, m.unit)).join('');
+  $('ed_mp_loadings').innerHTML = ensureManpowerLoading(p).map(x=>mpLoadingRow(x.date, x.vendor, x.category, x.sipil, x.arsitek, x.mep)).join('');
+  $('ed_mat_req').innerHTML = ensureMaterialRequests(p).map(x=>matReqRow(x.noMR, x.requestDate, x.description, x.qtyPo, x.unit, x.eta, x.unitPrice)).join('');
+  $('ed_act').innerHTML = ensureActions(p).map(a=>actRow(a.task, a.status, a.meiPlan, a.meiActual, a.juniPlan)).join('');
+  $('ed_areaEpc').innerHTML = ensureAreaEpc(p).map((w,i)=>areaEpcEditorCard(w,i)).join('');
+}
+
+
+function saveEditor(){
+  const trs = [...$('ed_trend_rows').querySelectorAll('tr.trend-row')];
+  const p = {
+    label:$('ed_label').value, year:$('ed_year').value, lastUpdate:$('ed_update').value, reportWeek:$('ed_reportWeek').value||periodWeekLabel(PD()), compareTo:$('ed_compare').value||null,
+    planPct:toNum($('ed_planPct').value), actualPct:toNum($('ed_actPct').value),
+    cashIn:parseInputRp($('ed_cashIn').value), cashOut:parseInputRp($('ed_cashOut').value),
+    costToGo:parseInputRp($('ed_costToGo').value), planJuni:parseInputRp($('ed_planJuni').value),
+    cashTerms: [...$('ed_cash_terms').querySelectorAll('.cash-term-row')].map(r=>({
+      term:r.querySelector('.ct-term').value, milestone:r.querySelector('.ct-mile').value, invoiceDate:r.querySelector('.ct-inv').value, paidDate:r.querySelector('.ct-paid').value,
+      amount:parseInputRp(r.querySelector('.ct-amount').value), status:r.querySelector('.ct-status').value
+    })).filter(x=>x.term||x.milestone||x.amount),
+    cashOutMonthly: [...$('ed_cash_out_monthly').querySelectorAll('.cash-out-row')].map(r=>({
+      month:r.querySelector('.co-month').value, sipil:parseInputRp(r.querySelector('.co-sipil').value), arsitektur:parseInputRp(r.querySelector('.co-ars').value),
+      mep:parseInputRp(r.querySelector('.co-mep').value), procurement:parseInputRp(r.querySelector('.co-proc').value), umum:parseInputRp(r.querySelector('.co-umum').value)
+    })).filter(x=>x.month||x.sipil||x.arsitektur||x.mep||x.procurement||x.umum),
+    eacBreakdown: [...$('ed_eac_breakdown').querySelectorAll('.eac-row')].map(r=>({
+      component:r.querySelector('.eac-comp').value, value:parseInputRp(r.querySelector('.eac-val').value), status:r.querySelector('.eac-status').value, note:r.querySelector('.eac-note').value
+    })).filter(x=>x.component||x.value),
+    manpower: { sipil:parseInt($('ed_mpSipil').value)||0, arsitek:parseInt($('ed_mpArsitek').value)||0, mep:parseInt($('ed_mpMep').value)||0, lain:parseInt($('ed_mpLain').value)||0 },
+    manpowerLoading: [...$('ed_mp_loadings').querySelectorAll('.mp-load-row')].map(r=>({
+      date:r.querySelector('.ml-date').value, vendor:r.querySelector('.ml-vendor').value, category:r.querySelector('.ml-category').value,
+      sipil:parseInt(r.querySelector('.ml-sipil').value)||0, arsitek:parseInt(r.querySelector('.ml-arsitek').value)||0, mep:parseInt(r.querySelector('.ml-mep').value)||0
+    })).filter(x=>x.date||x.vendor||x.category),
+    sCurve: {
+      months: trs.map(r=>r.querySelector('.t-m').value),
+      plan: trs.map(r=>r.querySelector('.t-p').value?toNum(r.querySelector('.t-p').value):null),
+      actual: trs.map(r=>r.querySelector('.t-a').value?toNum(r.querySelector('.t-a').value):null)
+    },
+    areaEpc: [...$('ed_areaEpc').querySelectorAll('.epc-edit-card')].map(card=>{
+      const base=ensureAreaEpc(PD())[Number(card.dataset.epcIdx)] || {area:'Area',scope:'Paket',epc:{}};
+      const epc={};
+      EPC_PHASES.forEach(ph=>{
+        const planEl=card.querySelector(`.epc-plan[data-phase="${ph}"]`);
+        const actEl=card.querySelector(`.epc-actual[data-phase="${ph}"]`);
+        epc[ph]={plan:toNum(planEl?planEl.value:0),actual:toNum(actEl?actEl.value:0)};
+      });
+      return {area:base.area,scope:base.scope,epc};
+    }),
+    materials: [...$('ed_mat').querySelectorAll('.row-edit')].map(r=>({
+      name:r.querySelector('.m-n').value, actual:toNum(r.querySelector('.m-a').value),
+      target:toNum(r.querySelector('.m-t').value), unit:r.querySelector('.m-u').value
+    })).filter(m=>m.name),
+    materialRequests: [...$('ed_mat_req').querySelectorAll('.mat-req-row')].map(r=>({
+      noMR:r.querySelector('.mr-no').value, requestDate:r.querySelector('.mr-date').value,
+      description:r.querySelector('.mr-desc').value, qtyPo:toNum(r.querySelector('.mr-qty').value),
+      unit:r.querySelector('.mr-unit').value, eta:r.querySelector('.mr-eta').value,
+      unitPrice:parseInputRp(r.querySelector('.mr-price').value)
+    })).filter(m=>m.noMR||m.description),
+    actions: [...$('ed_act').querySelectorAll('.act-plan-row')].map(r=>({
+      task:r.querySelector('.a-n').value, status:r.querySelector('.a-s').value,
+      meiPlan:toNum(r.querySelector('.a-mp').value), meiActual:toNum(r.querySelector('.a-ma').value), juniPlan:toNum(r.querySelector('.a-jp').value)
+    })).filter(a=>a.task)
+  };
+  state.periods[state.active]=p; Store.save({reason:'save_editor',section:'editor',backup:true,audit:true}); renderAll(); closeEditor(); toast('Data disimpan');
+}
+
+function openEditor(){ populateEditor(); $('mask').classList.add('open'); $('drawer').classList.add('open'); }
+function closeEditor(){ $('mask').classList.remove('open'); $('drawer').classList.remove('open'); }
+
+/* ================== Visibility ================== */
+const VIS_GROUPS = [
+  { group: 'kpi', label: 'KPI Summary', items: KPI_DEFS.map(d=>({id:'kpi-'+d.key, label:d.label})) },
+  { group: 'charts', label: 'Chart Utama', items: [ {id:'chart-scurve',label:'S-Curve'},{id:'chart-manpower',label:'Manpower'},{id:'chart-material',label:'Material'},{id:'chart-action',label:'Action Plan'} ] },
+  { group: 'epc', label: 'Area & EPC', items: [ {id:'area-epc',label:'Progress Area & EPC'} ] },
+  { group: 'summary', label: 'Tabel Ringkasan', items: [ {id:'sum-cash',label:'Cash Management'},{id:'sum-mp',label:'Man Power'},{id:'sum-mat',label:'Material'},{id:'sum-act',label:'Action List'} ] }
+];
+
+function applyVisibility(){
+  const v=state.ui.vis||{};
+  ['kpiRow','chartsRow','areaEpcRow','summaryRow'].forEach(rowId=>{
+    let count=0;
+    $(rowId).querySelectorAll('[data-card]').forEach(el=>{
+      const show=v[el.dataset.card]!==false; el.classList.toggle('card-hidden',!show); if(show)count++;
+    });
+    $(rowId).setAttribute('data-count',Math.max(1,count));
+  });
+  setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),100);
+}
+
+function buildVisPanel(){
+  const v=state.ui.vis||{};
+  $('visPanelBody').innerHTML=VIS_GROUPS.map(g=>`
+    <div class="vis-group"><div class="vis-group-h">${g.label}</div>
+    ${g.items.map(i=>`<div class="vis-item"><span class="vis-item-label">${i.label}</span>
+      <label class="toggle-sw"><input type="checkbox" data-card-vis="${i.id}" ${v[i.id]!==false?'checked':''}><div class="sw-track"></div><div class="sw-thumb"></div></label>
+    </div>`).join('')}</div>`).join('');
+}
+function openVis(){ buildVisPanel(); $('visMask').classList.add('open'); $('visPanel').classList.add('open'); }
+function closeVis(){ $('visMask').classList.remove('open'); $('visPanel').classList.remove('open'); }
+function updateCashOutTotals(){
+  document.querySelectorAll('.cash-out-row').forEach(r=>{
+    const total=parseInputRp(r.querySelector('.co-sipil').value)+parseInputRp(r.querySelector('.co-ars').value)+parseInputRp(r.querySelector('.co-mep').value)+parseInputRp(r.querySelector('.co-proc').value)+parseInputRp(r.querySelector('.co-umum').value);
+    const t=r.querySelector('.co-total'); if(t)t.value=fmtInputRp(total);
+  });
+}
+
+/* ================== Events Boot ================== */
+function boot(){
+  accessInitBeforeState();
+  initState();
+  $('newMonth').innerHTML=MONTHS_ID.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  $('newMonth').value=new Date().getMonth(); $('newYear').value=new Date().getFullYear();
+  accessBindEvents();
+  accessUpdateUI();
+  
+  $('meetingChip').onclick=e=>{if(!e.target.closest('.dd'))$('meetingDD').classList.toggle('open');};
+  document.querySelectorAll('.meeting-item').forEach(el=>el.onclick=()=>{state.ui.meetingMode=el.dataset.mode;Store.save({reason:'change_meeting_mode',section:'ui'});renderMeetingMode();$('meetingDD').classList.remove('open');toast('Mode meeting: '+MEETING_MODES[state.ui.meetingMode].label);});
+  $('periodChip').onclick=e=>{if(!e.target.closest('.dd'))$('periodDD').classList.toggle('open');};
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#meetingChip'))$('meetingDD').classList.remove('open');
+    if(!e.target.closest('#periodChip'))$('periodDD').classList.remove('open');
+    if($('projectDD') && !e.target.closest('#projectChip'))$('projectDD').classList.remove('open');
+  });
+  $('togAdd').onclick=()=>{const f=$('addForm');f.style.display=f.style.display==='none'?'block':'none';};
+  $('cancelAdd').onclick=()=>{$('addForm').style.display='none';};
+  
+  $('createPeriod').onclick=()=>{
+    const m=+$('newMonth').value, y=$('newYear').value||new Date().getFullYear(), key=`${y}-${String(m+1).padStart(2,'0')}`;
+    if(state.periods[key])return alert('Periode ada');
+    state.periods[key]=JSON.parse(JSON.stringify(PD())); state.periods[key].label=`${MONTHS_ID[m]} ${y}`; state.periods[key].year=y;
+    state.active=key; Store.save({reason:'create_period',section:'period',backup:true,audit:true}); $('periodDD').classList.remove('open'); $('addForm').style.display='none'; renderAll(); openEditor();
+  };
+  $('edDelete').onclick=()=>{
+    if(periodKeys().length<=1)return alert('Minimal 1 periode');
+    if(confirm('Hapus?')){delete state.periods[state.active]; state.active=periodKeys().pop(); Store.save({reason:'delete_period',section:'period',backup:true,audit:true}); closeEditor(); renderAll();}
+  };
+
+  // Branding: upload logo, baca warna dominan, warna template lebih gelap, nama/tagline tetap editable
+  $('brandBlock').addEventListener('click',e=>{ if(e.target.closest('.brand-panel'))return; $('brandPanel').classList.toggle('open'); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('#brandBlock')) $('brandPanel').classList.remove('open'); });
+  $('bpLogoInput').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{ state.brand.logo=rd.result; Store.save(); applyLogo(); syncBrandPanel(); if((state.brand.accentMode||'auto')==='auto') setAccentFromLogo(); };
+    rd.readAsDataURL(f);
+  });
+  $('bpRemoveLogo').addEventListener('click',()=>{ state.brand.logo=null; if((state.brand.accentMode||'auto')==='auto'){state.brand.accent=null; applyTheme();} Store.save(); applyLogo(); syncBrandPanel(); });
+  $('bpCompany').addEventListener('input',e=>{ state.brand.company=e.target.value.trim()||null; Store.save(); renderHeader(); });
+  $('bpTagline').addEventListener('input',e=>{ state.brand.tagline=e.target.value.trim()||null; Store.save(); renderHeader(); });
+  $('bpAuto').addEventListener('change',()=>{ state.brand.accentMode='auto'; Store.save(); if(state.brand.logo) setAccentFromLogo(); else { state.brand.accent=null; applyTheme(); Store.save(); syncBrandPanel(); } });
+  $('bpManual').addEventListener('change',()=>{ state.brand.accentMode='manual'; state.brand.accent=$('bpColor').value; Store.save(); applyTheme(); syncBrandPanel(); });
+  $('bpColor').addEventListener('input',e=>{ state.brand.accentMode='manual'; $('bpManual').checked=true; state.brand.accent=e.target.value; Store.save(); applyTheme(); });
+  $('bpReset').addEventListener('click',()=>{ state.brand=Object.assign({},DEFAULT_BRAND); Store.save(); applyBrandAll(); syncBrandPanel(); toast('Branding di-reset'); });
+  $('bpClose').addEventListener('click',e=>{ e.stopPropagation(); $('brandPanel').classList.remove('open'); });
+
+  // Backup JSON seperti dashboard FA
+  $('btnExport').onclick=exportData;
+  $('btnImport').onclick=()=>$('importFile').click();
+  $('importFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(f)importData(f); });
+  $('edExport').onclick=exportData;
+  $('edImport').onclick=()=>$('edImportFile').click();
+  $('edImportFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(f)importData(f); });
+
+  $('openEdit').onclick=guardedOpenEditor; $('edClose').onclick=$('edCancel').onclick=$('mask').onclick=closeEditor;
+  $('openVis').onclick=openVis; $('visClose').onclick=$('visMask').onclick=closeVis;
+  
+  /* Trigger Panel Detail Geser */
+  $('cashSummaryDetailBtn').onclick = () => openDetail('cash');
+  $('mpDetailBtn').onclick = () => openDetail('manpower');
+  $('matDetailBtn').onclick = () => openDetail('material');
+  $('actionDetailBtn').onclick = () => openDetail('action');
+  $('mpSummaryDetailBtn').onclick = () => openDetail('manpower');
+  $('matSummaryDetailBtn').onclick = () => openDetail('material');
+  $('actSummaryDetailBtn').onclick = () => openDetail('action');
+  $('epcDetailBtn').onclick = () => openDetail('epc');
+  $('detailClose').onclick = closeDetail;
+  $('detailMask').onclick = closeDetail;
+
+  /* Esc key exit handler */
+  document.addEventListener('keydown', e => { 
+    if(e.key==='Escape') { 
+      closeDetail(); 
+      if($('drawer').classList.contains('open')) closeEditor(); 
+      if($('visPanel').classList.contains('open')) closeVis(); 
+    } 
+  });
+
+  $('visApply').onclick=()=>{
+    const v={}; $('visPanelBody').querySelectorAll('input[data-card-vis]').forEach(el=>v[el.dataset.cardVis]=el.checked);
+    state.ui.vis=v; Store.save(); applyVisibility(); closeVis(); toast('Tampilan tersimpan');
+  };
+  $('edSave').onclick=guardedSaveEditor;
+
+  ['ed_cashIn','ed_cashOut','ed_costToGo','ed_planJuni'].forEach(id=>{
+    const el=$(id);
+    el.onfocus=()=>el.value=el.value.replace(/\./g,'');
+    el.onblur=()=>el.value=fmtInputRp(parseInputRp(el.value));
+  });
+
+  document.addEventListener('focusin', e=>{ if(e.target.classList&&e.target.classList.contains('money-field')) e.target.value=e.target.value.replace(/\./g,''); });
+  document.addEventListener('focusout', e=>{ if(e.target.classList&&e.target.classList.contains('money-field')) e.target.value=fmtInputRp(parseInputRp(e.target.value)); updateCashOutTotals(); });
+  document.addEventListener('input', e=>{ if(e.target.closest&&e.target.closest('.cash-out-row')) updateCashOutTotals(); });
+
+  $('addCashTerm').onclick=()=>$('ed_cash_terms').insertAdjacentHTML('beforeend',cashTermRow(`Termin ${$('ed_cash_terms').querySelectorAll('.cash-term-row').length+1}`));
+  $('addCashOutMonth').onclick=()=>$('ed_cash_out_monthly').insertAdjacentHTML('beforeend',cashOutRow());
+  $('addEacItem').onclick=()=>$('ed_eac_breakdown').insertAdjacentHTML('beforeend',eacRow());
+  $('addTrendRow').onclick=()=>$('ed_trend_rows').insertAdjacentHTML('beforeend',trendRow());
+  $('addMat').onclick=()=>$('ed_mat').insertAdjacentHTML('beforeend',matRow());
+  $('addMpLoading').onclick=()=>$('ed_mp_loadings').insertAdjacentHTML('beforeend',mpLoadingRow());
+  $('addMatReq').onclick=()=>$('ed_mat_req').insertAdjacentHTML('beforeend',matReqRow());
+  $('addAct').onclick=()=>$('ed_act').insertAdjacentHTML('beforeend',actRow());
+
+  OnlineSync.loadInitial().finally(()=>{ renderAll(); syncBrandPanel(); });
+  let rt; window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),100);};
+}
+boot();
+</script>
+</body>
+</html>
